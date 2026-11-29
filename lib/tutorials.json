@@ -6,7 +6,7 @@
     "image": "01-shape.png",
     "backend": "webgl2",
     "time": 0,
-    "alt": "A warm orange sphere centered in the reference view."
+    "alt": "A warm-colored sphere centered in the reference view."
   },
   {
     "slug": "profile",
@@ -15,7 +15,7 @@
     "image": "02-profile.png",
     "backend": "webgl2",
     "time": 0,
-    "alt": "A warm orange sphere surrounded by a green tubular circular frame."
+    "alt": "A warm-colored sphere surrounded by a green tubular circular frame."
   },
   {
     "slug": "font",

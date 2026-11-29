@@ -186,3 +186,9 @@ are future additions.
   missing assets or external requests. Fixed font download anchors to prevent
   Next page-prefetch requests. Engine full check: 828 pass, 12 optional skips.
   Actual-engine reference renders and provenance committed; no deployment/push.
+
+- 2026-11-29 — Native-H/L engine maintenance: rendering guide documents SPEC0320;
+  actual raster reference PNGs/provenance regenerated for neutral RGB semantics.
+  Raw manifest/spec download anchors prevent page-prefetch404s. Existing8tests,
+  10/10DOC coverage, static build/link validation and native static-browser suite
+  pass (19HTML,971links/assets,57canonical entries). No new requirements or deploy.

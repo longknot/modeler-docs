@@ -65,3 +65,16 @@ The VS Code extension has its own 64–2048 square PNG setting.
 
 For integrations, read the [public API overview](/docs/reference/api) and the
 rendering contract in [SPEC-0130](/source/spec/0130-rendering-backend-contract.md).
+
+### Native color tints
+
+All three built-in renderers apply `H` as hue rotation in turns (`H 1` completes a
+cycle), and `L` as a signed adjustment of lightness (`L -1` black, `L 0` unchanged,
+`L 1` white). Both default to zero, preserving RGB. The generic `u/v` weights no
+longer affect native color. Interpolated color and H/L are transformed at the
+fragment or ray hit; explicit material base colors and emission stay unchanged.
+
+The webapp uses native raster shaders. Its former H lighting switch and CPU hue
+adapter are retired; lighting configuration is a separate concern. Choose
+`color-tints.mdg` in the webapp for an example with its own lights. See
+<a href="/source/spec/0320-native-color-tints.md" download>native tint specification</a>.

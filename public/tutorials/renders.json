@@ -1,7 +1,7 @@
 {
   "engine": {
     "version": "0.1.0",
-    "sha256": "422df981678ad6dde36cd78e8e85ec9fb78ab4869e2aef9d9239f8654c73bd81"
+    "sha256": "9567849d48b28679bd7058021c40b43c5b017499fea5a2cb982e5b9eba0119e3"
   },
   "browser": "158.0.8127.88",
   "adapter": {
@@ -20,7 +20,7 @@
       "file": "01-shape.mdg",
       "image": "01-shape.png",
       "sourceSha256": "2b4ba30d8f50a0fc0cf045fd6f1eb777fed586438e7bd0d2b18297d4eeeb2a31",
-      "imageSha256": "a7024acd3c7eba9cde26d5bcc1af00d5ff284d49b73218ba12282fe744981e9e",
+      "imageSha256": "07b88aa7d51a298c57b630f756b23517491408ff7dbdd627c3c4925013ee2230",
       "width": 768,
       "height": 768,
       "backend": "webgl2",
@@ -61,7 +61,7 @@
       "file": "02-profile.mdg",
       "image": "02-profile.png",
       "sourceSha256": "d72b0f43b2fd11a53aabe31f5f77efc8bfa0372fbcf776a6360fe2e062cb2eac",
-      "imageSha256": "65d4cf7078cae57448eece18882090443b1f93488de4c8c6ddefe039112a96a1",
+      "imageSha256": "f9954239d68156c940e89944cd09bf252e4211f603b454cb7b6a0f91fa0f6f30",
       "width": 768,
       "height": 768,
       "backend": "webgl2",
@@ -102,7 +102,7 @@
       "file": "03-font.mdg",
       "image": "03-font.png",
       "sourceSha256": "fc5d4586ce5f9002423e2c71d4d8ff3c1e0903e30014be4505298173660253c2",
-      "imageSha256": "1d8c8d4f10429273a99896b864bcb9a8f26f0cf3f98d64940606bf257a194b6a",
+      "imageSha256": "7dcc7e50228af9b19caf1fb006f516ad633f7be158033d05b71735ef80ae5a77",
       "width": 768,
       "height": 768,
       "backend": "webgl2",
@@ -143,7 +143,7 @@
       "file": "04-animation.mdg",
       "image": "04-animation.png",
       "sourceSha256": "9e65b9e18183417aab211ef2ce3f54db614c6ea1295944f2bb7e8ecc78b16697",
-      "imageSha256": "90caaafc6ec7a2b513c4502ffd74a91d2e39fa7706ce129da0b98dba7848ccb1",
+      "imageSha256": "7a2949798d0027d8c68f676358e97e8ca671b8d8a50154def489a47fd37a194f",
       "width": 768,
       "height": 768,
       "backend": "webgl2",

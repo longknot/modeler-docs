@@ -66,3 +66,31 @@ this completed site and assets; generated output, dependencies and source snapsh
 are ignored. No remote/push. Core README pointer/scope correction and latest core
 handover are separate documentation edits among preexisting core changes and are
 not staged or committed in this repository.
+
+## Native H/L maintenance — 2026-11-29
+
+Engine SPEC0320 now replaces native u hue with H hue turns/L signed lightness,
+zero identity; explicit material colors/emission unchanged. The webapp uses native
+raster shaders and no CPU hue adapter. Studio/legacy lighting remains separate.
+The rendering guide describes this and links the exact new canonical spec.
+
+Tutorial sources/settings unchanged; raster reference images regenerated with
+native neutral colors and engine identity refreshed. The final material-based
+path-traced reference PNG remains byte-identical. Original warm-orange alt text
+now says warm-colored to match the actual RGB. Raw manifest/spec links use real
+download anchors so Next does not prefetch them as pages (browser caught a404).
+
+Verification: engine native-enabled fullcheck836pass/14optional skips
+(/tmp/native-tints-verified-check.log), both native tints witnesses pass, source
+conformance approved. Final docs pipeline logs /tmp/native-tints-docs-renders-final.log,
+/tmp/native-tints-docs-final-check.log and /tmp/native-tints-docs-final-browser.log.
+The core contains existing uncommitted features; these docs updates pin exact build
+hashes rather than sourceHEAD. No deployment/publication/push.
+
+Final native-H/L docs verification passes:8tests,10/10DOC requirements, strict
+ types/lint/static export;19HTMLpages,971local links/assets,57canonical catalogue
+snapshots. Native Chrome158 NVIDIA static browser passes search/themes/mobile and
+all tutorial sources/images/font downloads with no page errors, missing assets or
+external requests. Final logs above. Tutorial capture settings/source hashes are
+unchanged; render manifest records the final engine build. These maintenance
+changes are committed locally only.
