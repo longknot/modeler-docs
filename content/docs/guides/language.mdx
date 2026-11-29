@@ -1,0 +1,87 @@
+---
+title: Rules and transforms
+description: Understand the frame-based language, repetition, parameters and explicit animation time.
+---
+
+A `.mdg` program declares an entry point and named rules. A rule can emit geometry,
+call another rule, or change the frame used by subsequent commands.
+
+## Rules compose shapes
+
+This program places twelve small spheres around a circle:
+
+```mdg title="orbit-of-spheres.mdg"
+startshape MAIN
+
+rule BEAD {
+  BALL { x 2 s .2 }
+}
+
+rule MAIN {
+  R .2 G .8 B .6
+  12*{ rz 30 } BEAD
+}
+```
+
+The repeated transform rotates the frame before each `BEAD` invocation. The bead
+rule then places its sphere along local X. A rule call works in its own frame
+context; changes inside it do not leak back into the caller.
+
+## The frame carries modeling state
+
+Common transforms include:
+
+| Transform | Meaning |
+| --- | --- |
+| `x`, `y`, `z` | Translate along local axes. |
+| `rx`, `ry`, `rz` | Rotate around local axes; default authoring angles are degrees. |
+| `s` | Apply uniform scale. |
+| `R`, `G`, `B`, `A` | Add color/opacity-channel values to the frame. |
+| `u`, `v`, `H`, `L` | Add generic weight-channel values. Hosts may interpret them. |
+
+Transform order matters because later operations use the transformed frame.
+A command body such as `BALL { x 2 s .2 }` applies those transforms to that
+command's target frame.
+
+## Draw commands
+
+`BALL` emits a sphere. `VERTEX` emits a vertex, with groups forming triangles in
+ordinary geometry rules. `MOVETO` moves the current frame and starts a new path.
+`LINETO` and `ALINETO` connect frames, using a selected line profile when present.
+
+A **profile pass** interprets `VERTEX`, `CLOSE` and `CAP` differently: they define
+the local section swept along a path. Read the [profile guide](/docs/guides/profiles)
+for that context.
+
+## Parameters are semantic values
+
+Declare typed values with `param`, and reference them with `$name`:
+
+```mdg title="parameterized-sphere.mdg"
+param float size = .7 [.1, 2]
+startshape MAIN
+
+rule MAIN {
+  R .3 G .6 B 1
+  BALL { s $size }
+}
+```
+
+The host validates overrides against declarations. Presets provide named groups
+of parameter values. These are language features; `@` preprocessor directives
+are rejected rather than expanded.
+
+## Animation uses explicit samples
+
+Animation tracks emit `FRAME` keyframes at a declared rate. The evaluator receives
+an explicit time sample from the host; there is no implicit DSL variable `t`.
+The browser workspace and VS Code preview expose playback and seeking for models
+with positive duration.
+
+For fixed source, resource bindings, parameters, seed and time, evaluation is
+deterministic. Engine randomness uses a seeded generator, so repeated evaluation
+can reproduce a model.
+
+The full grammar and parameter rules are in the
+[specification index](/docs/reference/specifications), particularly SPEC-0010,
+SPEC-0015, SPEC-0025 and SPEC-0070.

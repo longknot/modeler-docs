@@ -1,0 +1,45 @@
+{
+  "name": "modeler-docs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && node scripts/next.mjs dev --hostname 127.0.0.1",
+    "build": "node scripts/prepare.mjs && node scripts/next.mjs build",
+    "start": "node scripts/serve.mjs",
+    "typecheck": "node scripts/prepare.mjs && node scripts/next.mjs typegen && tsc --noEmit",
+    "lint": "biome check app components lib scripts test source.config.ts next.config.mjs",
+    "test": "node scripts/prepare.mjs && node scripts/test.mjs",
+    "traceability": "node scripts/traceability.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run traceability && npm run build && node scripts/check-output.mjs",
+    "test:browser": "node test/browser.mjs",
+    "tutorials:render": "node scripts/render-tutorials.mjs"
+  },
+  "dependencies": {
+    "cn": "0.5.2",
+    "fumadocs-core": "16.19.7",
+    "fumadocs-mdx": "15.6.4",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
+    "lucide-react": "1.71.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.6",
+    "@shikijs/types": "4.6.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.10.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "gray-matter": "4.0.3",
+    "playwright": "1.60.0",
+    "postcss": "8.5.32",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

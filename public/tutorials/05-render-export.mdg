@@ -1,0 +1,60 @@
+// Orbital badge, step 5: choose Ray tracing in the webapp.
+// Bind a local font, then pause/seek before capture.
+startshape SCENE
+duration 4
+camerarule CAMERA
+cameratarget TARGET
+lightrule LIGHTS
+
+rule CAMERA { FRAME { y .8 z -6.5 } }
+rule TARGET { FRAME {} }
+rule LIGHTS {
+  LIGHT { x -3 y 4 z -4 s .7 R 55 G 50 B 45 }
+  LIGHT { x 3 y 2 z -2 s .5 R 18 G 22 B 30 }
+}
+
+rule SCENE {
+  BADGE
+  FLOOR
+}
+
+rule SPIN fps 24 {
+  96*[ry 3.75] FRAME {}
+}
+
+rule BADGE : SPIN {
+  MATERIAL { basecolor .15 .8 .55 metallicity .85 reflectivity 0 glossiness .85 }
+  RING
+  MATERIAL { basecolor .95 .65 .2 metallicity .7 reflectivity 0 glossiness .7 }
+  LETTER
+}
+
+rule ROUND {
+  16*{ rz 22.5 } VERTEX { ry 90 z .16 }
+  CLOSE
+}
+
+rule RING {
+  MOVETO { x 1.4 rx -90 }
+  72*{} LINETO(ROUND) { ry -2.5 z .1221302846 ry -2.5 }
+}
+
+rule LETTER {
+  MOVETO { x -.45 y -.5 z -.12 }
+  LINETO(GLYPH) { z .24 }
+}
+
+rule GLYPH {
+  GLYPHS("local-font", "B", .002)
+  CAP
+}
+
+rule FLOOR {
+  MATERIAL { basecolor .08 .1 .12 metallicity 0 reflectivity 0 glossiness .35 }
+  VERTEX { x -4 y -1.7 z -4 rx -90 }
+  VERTEX { x 4 y -1.7 z 4 rx -90 }
+  VERTEX { x 4 y -1.7 z -4 rx -90 }
+  VERTEX { x -4 y -1.7 z -4 rx -90 }
+  VERTEX { x -4 y -1.7 z 4 rx -90 }
+  VERTEX { x 4 y -1.7 z 4 rx -90 }
+}

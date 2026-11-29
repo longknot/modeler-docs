@@ -1,0 +1,87 @@
+---
+title: Public API overview
+description: Embed the engine with createModeler, explicit renderers, parameters, local resources and export.
+---
+
+The library exposes four package entry points: `modeler-v2`, `modeler-v2/language`,
+`modeler-v2/render` and `modeler-v2/fonts`. The package in this workspace is private;
+these names describe its package interface, not a claimed public npm release.
+
+## Create a view
+
+In a library host with the local package available, supply a canvas to create the
+default WebGL2-backed view:
+
+```ts title="create-view.ts"
+import { createModeler } from 'modeler-v2';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#scene');
+if (!canvas) throw new Error('A scene canvas is required.');
+
+const view = createModeler({ element: canvas });
+const result = view.compile('startshape MAIN\nrule MAIN { R 1 BALL }');
+if (!result.ok) console.error(result.diagnostics);
+
+// Dispose when the host removes this view.
+view.dispose();
+```
+
+Compilation is synchronous and returns a result with diagnostics. Core parsing
+and compilation do not fetch files or access the network. A host supplies module
+and font resources through the corresponding options.
+
+## Choose a renderer explicitly
+
+WebGPU initialization is asynchronous. Create its backend first, then inject it:
+
+```ts title="webgpu-view.ts"
+import { createModeler } from 'modeler-v2';
+import { createWebGPUBackend } from 'modeler-v2/render';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#scene');
+if (!canvas) throw new Error('A scene canvas is required.');
+
+const backend = await createWebGPUBackend(canvas);
+const view = createModeler({ element: canvas, backend });
+const result = view.compile('startshape MAIN\nrule MAIN { R 1 BALL }');
+if (!result.ok) console.error(result.diagnostics);
+view.dispose();
+```
+
+`createWebGPUPathTracerBackend` is the separate path-tracing factory. Backend
+capabilities distinguish technology, mode and enabled features. See the
+[renderer guide](/docs/guides/rendering) before choosing a mode.
+
+## Common view operations
+
+| Operation | Purpose |
+| --- | --- |
+| `compile(source)` | Compile a source string; inspect `ok` and `diagnostics`. |
+| `getParams()`, `getPresets()` | Read declarations/presets for host controls. |
+| `setParams(values)` | Set overrides for subsequent compilation; recompile to apply them. |
+| `play()`, `pause()`, `seek(seconds)` | Control a compiled positive-duration timeline. |
+| `orbit(dx, dy)`, `zoom(delta)`, `resetCamera()` | Change manual camera offsets. |
+| `resize(width, height, dpr)` | Update host sizing/projection. |
+| `exportSTL()` | Return binary STL bytes for compiled geometry/current pose. |
+| `exportPNG(width, height)` | Asynchronously capture a PNG Blob. |
+| `dispose()` | Release owned resources. |
+
+## Bind local fonts
+
+`loadFont(ArrayBuffer)` from `modeler-v2/fonts` returns a result containing either
+a `FontResource` or diagnostics. Supply successful resources in
+`createModeler({ element: canvas, fonts: { 'local-font': resource } })`. A
+`GLYPHS("local-font", "B")` command then resolves that name during profile evaluation.
+Bindings are snapshotted per compile; a host must not mutate a resource's behavior
+behind that snapshot. Read the [font guide](/docs/guides/fonts) for limits.
+
+## The contract
+
+This page is an introduction, not a complete generated type reference. Public
+interfaces and semantics are defined by
+[SPEC-0100](/source/spec/0100-public-api.md), the
+[rendering contract](/source/spec/0130-rendering-backend-contract.md) and
+[font resources](/source/spec/0310-font-profile-resources.md). The
+[canonical source index](/docs/reference/specifications) exposes their status and
+exact Markdown snapshots. The `modeler-v2/language` entry exposes parsing and lowering with structured
+results for lower-level integrations. There is no public `modeler-v2/ir` subpath.

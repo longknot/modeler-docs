@@ -1,0 +1,46 @@
+---
+title: 1. Start with a shape
+description: Create the badge's center marker and control its size with a typed parameter.
+---
+
+import { TutorialExample, TutorialNav } from '@/components/tutorial';
+
+The first version is deliberately small: a colored sphere that will serve as the
+badge's center marker. You will learn the entry point, a named rule, command-local
+transforms and a parameter declaration.
+
+## Open a blank model
+
+In the webapp, replace the editor contents with the complete source below. In
+VS Code, run **Modeler: New Model**, then open the preview beside it. The download
+works in either host with WebGL2 selected and needs no local font yet.
+
+<TutorialExample file="01-shape.mdg" />
+
+## Read the program
+
+`startshape MAIN` tells the evaluator which rule starts geometry generation.
+Inside `MAIN`, the `R`, `G` and `B` values give the marker a warm color. `BALL`
+emits a sphere; its `{ s $marker }` body scales that particular command.
+
+The first line declares `marker` as a floating-point parameter, with default `.75`
+and bounds `.25` to `1`. The dollar sign in `$marker` reads the semantic parameter;
+it does not invoke text substitution.
+
+## Try a controlled change
+
+Compile, then adjust the parameter control between `.25` and `1`. The sphere
+changes size while its center remains fixed. Change the default in source and
+compile again to see the same operation through the language.
+
+If nothing is visible, confirm the RGB transforms are present, choose an available
+raster backend, and reset the view. If a diagnostic appears, correct the current
+source before trying export; a retained old image is not a successful compile.
+
+## Check your result
+
+You should have one centered, warm-colored sphere, with no frame or letter yet.
+The next chapter keeps this marker and adds an independently authored outer ring.
+For more background, see [rules and transforms](/docs/guides/language).
+
+<TutorialNav current="shape" />

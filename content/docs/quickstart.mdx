@@ -1,0 +1,71 @@
+---
+title: Your first model
+description: Open the workspace, compile a small model, change a parameter and export the result.
+---
+
+The quickest way to experiment from a source checkout is the browser workspace.
+If you already have the local VSIX, you can follow the [VS Code guide](/docs/guides/vscode)
+instead. There is currently no published npm package or Marketplace release assumed
+by these instructions.
+
+## Start the browser workspace
+
+Use Node.js 22 or newer for the workspace tools. From the `modeler.js` directory,
+install the engine dependencies, then start the webapp:
+
+```bash
+cd modeler-v2
+npm ci
+cd ../webapp
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite, normally `http://localhost:5174`. The webapp
+imports the engine from the sibling checkout, so keep both folders in place.
+
+## Compile a model
+
+Replace the source with this complete program and choose **Compile**, or press
+**Ctrl+Enter** (**Cmd+Enter** on macOS):
+
+```mdg title="sphere.mdg"
+param float radius = 1 [.1, 2]
+startshape MAIN
+
+rule MAIN {
+  R .9 G .65 B .2
+  BALL { s $radius }
+}
+```
+
+The parameter declaration gives `radius` a default value and allowed range.
+`$radius` reads that parameter. The `s` transform scales the sphere.
+
+## Explore the result
+
+Drag in the preview to orbit, scroll to zoom, and use **Reset view** to restore the
+camera. When parameter controls are shown, change `radius` to explore the allowed
+range. Parameter values supplied by the host affect evaluation; you do not need a
+text preprocessor to substitute them into source.
+
+The webapp starts with WebGL2. You can explicitly choose WebGPU raster or ray
+tracing when your browser supports WebGPU. Renderer errors identify the selected
+backend; choosing another backend is an explicit action. See
+[rendering and capabilities](/docs/guides/rendering) for the differences.
+
+## Export
+
+After a successful compile, use **Export STL** for geometry or **Export PNG** for a
+scene image. Exports contain the model or scene, without editor controls. During
+animation, STL bakes the selected pose. Raster PNG exports in the webapp are square
+at 1024 pixels; ray-tracing PNG uses the selected tracing resolution.
+
+## When compilation fails
+
+Read the coded diagnostic and correct the source. The webapp retains the last
+successful preview and disables export until the current source compiles. An old
+image therefore does not mean that the current source is valid.
+
+Next, learn [rules and transforms](/docs/guides/language), or give a line a cross-section
+with [profiles](/docs/guides/profiles).

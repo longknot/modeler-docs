@@ -1,0 +1,73 @@
+---
+title: Local font outlines
+description: Turn a downloaded TTF or OTF glyph into a reusable, capped line profile.
+---
+
+`GLYPHS` converts a host-bound font resource into compound profile contours.
+Outer boundaries, holes and disconnected glyph parts then use the same sweep
+pipeline as [authored profiles](/docs/guides/profiles).
+
+## Bind a font first
+
+In the **webapp**, choose **Open font** and select a local TTF/OTF file. The file is
+bound as `local-font` and the current document recompiles. In **VS Code**, use
+**Modeler: Open Local Font** or the preview's **Open font** button.
+
+The grammar stores a resource name, not a filesystem path. Font bytes stay local;
+the engine does not fetch URLs or enumerate installed fonts. Reloading the app or
+restarting the VS Code model worker requires selecting the font again.
+
+## Sweep a glyph
+
+With a suitable font bound, this program sweeps a `B` and fills both ends while
+preserving the glyph's holes:
+
+```mdg title="glyph-section.mdg"
+startshape MAIN
+
+rule MAIN {
+  R .2 G 1 B .35
+  MOVETO { x -.4 y -.5 z -.3 }
+  LINETO(LETTER) { z .6 }
+}
+
+rule LETTER {
+  GLYPHS("local-font", "B", .002)
+  CAP
+}
+```
+
+The first string is the case-sensitive resource name. The second is the text
+literal. The optional third argument is curve tolerance in **em units**; its default
+is `.002`. A smaller tolerance usually produces more line segments and triangles.
+
+`GLYPHS` belongs in a profile rule, outside explicit `CONTOUR` blocks. It emits its
+own closed contours. Put `CAP` at profile scope, just as with an authored compound
+profile. Existing single-loop profiles remain compatible.
+
+## Layout and limits
+
+The current loader accepts single-face **TTF and OTF**, up to **16MiB** per file.
+Text is normalized to NFC, mapped by Unicode scalar and laid out with pair kerning.
+This is basic outline layout; complex text shaping, bidi, variable axes, color
+fonts, WOFF/WOFF2 and font collections are outside the initial integration.
+
+The baseline is `y = 0`, and the pen starts at `x = 0`. The limits are 128 Unicode
+scalars and 8192 outline points per glyph command/closed compound profile.
+Missing glyphs and unsupported control characters return diagnostics. Spaces
+advance without producing contours.
+
+The geometry remains a planar XY section. Place and rotate the resulting model
+through path frames rather than rotating its profile out of that plane.
+
+## Library hosts
+
+The separate `modeler-v2/fonts` entry exports `loadFont(ArrayBuffer)`. A successful
+result supplies a `FontResource` for `createModeler({ fonts: ... })`. Font bindings
+are snapshotted at compilation for later seeking; rebinding takes effect at the
+next compile. See the [API overview](/docs/reference/api).
+
+The core loader is synchronous. The VS Code wrapper runs it in its isolated model
+worker with a deadline. The webapp currently parses on the host thread. The
+[specification index](/docs/reference/specifications) contains the exact contract in
+SPEC-0310 and the shared contour behavior in SPEC-0300.

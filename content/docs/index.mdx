@@ -1,0 +1,56 @@
+---
+title: Introduction
+description: A small language for procedural 3D, with a TypeScript engine and tools for exploring it.
+---
+
+Modeler v2 turns `.mdg` rules into geometry. Describe a shape with draw commands,
+compose rules with transforms, and evaluate the result at an explicit point in time.
+The same engine powers a browser workspace and a VS Code extension.
+
+## Choose your starting point
+
+- **Make a model:** follow the [quickstart](/docs/quickstart).
+- **Learn the notation:** read [the language overview](/docs/guides/language).
+- **Work in VS Code:** install the [editor extension](/docs/guides/vscode).
+- **Embed the engine:** start with the [public API overview](/docs/reference/api).
+
+## Three parts, one language
+
+| Part | Purpose |
+| --- | --- |
+| `modeler-v2` | The TypeScript library: parsing, evaluation, geometry, animation and rendering APIs. |
+| `webapp` | A browser application with a source editor, renderer choices, model controls and exports. |
+| `modeler-vscode` | A separate editor extension with language services and a worker-isolated raster preview. |
+
+These tools share the grammar and engine, but their controls differ. In particular,
+ray tracing is available in the engine and webapp; the initial VS Code extension
+provides WebGL2 and WebGPU raster preview. See the [renderer guide](/docs/guides/rendering).
+
+## Model with rules
+
+This complete program makes a colored sphere:
+
+```mdg title="first-model.mdg"
+startshape MAIN
+
+rule MAIN {
+  R .9 G .65 B .2
+  BALL
+}
+```
+
+`startshape` selects the entry rule. `BALL` emits geometry. The RGB transforms set
+its color. Rule calls, repetition and frame transforms let a small program grow
+into a much larger form.
+
+## Precise behavior lives in the specifications
+
+These guides explain how to use the system. The
+[canonical specification index](/docs/reference/specifications) records its behavior,
+including status labels and read-only Markdown snapshots. A Draft describes a
+proposal; it does not promise an implemented feature. Verified specifications
+have implementation and conformance evidence.
+
+The legacy `modeler/` project remains a read-only reference. These guides target
+modeler-v2 and its current `.mdg` grammar, without requiring migration of the legacy
+model collection.

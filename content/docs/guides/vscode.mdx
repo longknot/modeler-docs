@@ -1,0 +1,78 @@
+---
+title: Work in VS Code
+description: Install the local extension and edit .mdg source beside a worker-isolated 3D preview.
+---
+
+`modeler-vscode` is a separate wrapper for the modeler-v2 engine. It provides native
+text editing with a side-by-side preview. The initial extension is **not published**
+to the Marketplace; use the locally built VSIX.
+
+## Build and install
+
+From a checkout containing the `modeler-vscode` folder, use Node.js 22 or newer:
+
+```bash
+cd modeler-vscode
+npm ci
+npm run package
+code --install-extension modeler-vscode-0.1.0.vsix
+```
+
+You can also choose **Extensions: Install from VSIX…** in VS Code. Once installed,
+the extension includes its engine and needs no sibling checkout, npm, separate
+CLI, browser executable or development HTTP server. It supports desktop VS Code
+and Remote/WSL extension hosts.
+
+## Open a model
+
+Open a `.mdg` document, or run **Modeler: New Model**. Then run
+**Modeler: Open Preview to the Side**, or choose the editor-title preview icon.
+
+Edit the native text document as usual. Syntax highlighting, snippets, completion,
+keyword hover, local definitions and a declaration outline are available. Parser
+and lowering errors appear with engine codes in the Problems panel.
+
+Use **Ctrl+Enter** (**Cmd+Enter** on macOS) for explicit compilation. Live preview
+is enabled by default, with a 350ms delay after edits. To work manually, disable
+`modeler.livePreview`.
+
+## Preview and model controls
+
+Drag to orbit, scroll to zoom, and choose **Reset view** to restore the camera.
+Positive-duration models expose play/pause and seek. Parameter inputs and presets
+come from engine metadata; these are temporary preview overrides and do not edit
+the source. Source recompilation resets them.
+
+The first release uses WebGL2 or an explicitly selected WebGPU **raster** backend.
+**Ray tracing** is not included in the extension's initial controls. VS Code/Electron
+chooses its GPU adapter; the extension does not launch Windows Chrome or force an
+NVIDIA adapter.
+
+## Fonts and exports
+
+**Open font** binds a local TTF/OTF as `local-font` for `GLYPHS`. The font lives in
+the model worker session. A bad font preserves the previous valid binding; after a
+worker restart, select it again. See the [font guide](/docs/guides/fonts).
+
+Export STL for the current geometry/pose, or export a scene-only square PNG. The
+default PNG size is 1024 pixels, configurable with `modeler.pngResolution` from
+64 to 2048. A native Save dialog chooses the destination.
+
+## Errors and trust
+
+A failed compile keeps the last good image visible and disables export. Model
+work runs in a separate worker with a default 10-second deadline; **Restart** can
+recover without closing the editor. Language analysis has a separate 5-second
+Node worker deadline. Source files are limited to 1MiB UTF-8.
+
+Preview, local fonts and export require a trusted workspace. Language editing is
+available in restricted mode. The extension does not run source as JavaScript or
+shell commands.
+
+## First-release scope
+
+Local declarations and standalone models are supported. **Module** file resolution
+is deferred: an `import` reports `MOD-E001` instead of reading ambient files.
+Debugger/notebook integration, workspace-wide symbols and formatting are also
+follow-ups. The engine and webapp may expose features that the initial extension
+has not yet surfaced; keep those scopes separate when choosing a workflow.

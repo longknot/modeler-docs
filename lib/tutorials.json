@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "shape",
+    "title": "1. Start with a shape",
+    "file": "01-shape.mdg",
+    "image": "01-shape.png",
+    "backend": "webgl2",
+    "time": 0,
+    "alt": "A warm orange sphere centered in the reference view."
+  },
+  {
+    "slug": "profile",
+    "title": "2. Sweep a frame",
+    "file": "02-profile.mdg",
+    "image": "02-profile.png",
+    "backend": "webgl2",
+    "time": 0,
+    "alt": "A warm orange sphere surrounded by a green tubular circular frame."
+  },
+  {
+    "slug": "font",
+    "title": "3. Add a font outline",
+    "file": "03-font.mdg",
+    "image": "03-font.png",
+    "backend": "webgl2",
+    "time": 0,
+    "alt": "A warm-colored letter B with two open counters inside a green circular frame."
+  },
+  {
+    "slug": "animation",
+    "title": "4. Animate the badge",
+    "file": "04-animation.mdg",
+    "image": "04-animation.png",
+    "backend": "webgl2",
+    "time": 0.3,
+    "alt": "The green frame and warm-colored letter B turned together during the spin animation."
+  },
+  {
+    "slug": "render-export",
+    "title": "5. Render and export",
+    "file": "05-render-export.mdg",
+    "image": "05-render-export.png",
+    "backend": "path-traced",
+    "time": 0.3,
+    "alt": "A metallic green frame and gold B above a dark floor, lit by two area lights."
+  }
+]

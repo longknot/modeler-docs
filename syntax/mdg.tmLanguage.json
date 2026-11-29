@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Modeler v2",
+  "scopeName": "source.mdg",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.mdg",
+      "begin": "//",
+      "end": "$"
+    },
+    {
+      "name": "comment.block.mdg",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double.mdg",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.mdg",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single.mdg",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.mdg",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "variable.other.parameter.mdg",
+      "match": "\\$[A-Za-z_]\\w*"
+    },
+    {
+      "match": "\\b(rule|isosurface|selector|preset)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.mdg"
+        },
+        "2": {
+          "name": "entity.name.function.mdg"
+        }
+      }
+    },
+    {
+      "match": "\\b(param)\\s+(int|float|bool|enum)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.mdg"
+        },
+        "2": {
+          "name": "storage.type.mdg"
+        },
+        "3": {
+          "name": "variable.parameter.mdg"
+        }
+      }
+    },
+    {
+      "name": "keyword.control.mdg",
+      "match": "\\b(startshape|linerule|camerarule|cameratarget|lightrule|duration|fps|evalmode|maxiter|minsize|background|selector|import|function|xyz)\\b"
+    },
+    {
+      "name": "support.function.mdg",
+      "match": "(?i:\\b(BALL|VERTEX|LINETO|ALINETO|SLINETO|BLENDTO|MOVETO|AMOVETO|FRAME|PUSH|POP|CLOSE|CAP|CONTOUR|GLYPHS|MATERIAL|LIGHT|RESET|NEWLINE|HASH|FACENORMALS|WORLDTRANSFORM)\\b)"
+    },
+    {
+      "name": "support.type.property-name.mdg",
+      "match": "\\b(x|y|z|rx|ry|rz|s|R|G|B|A|u|v|H|L|basecolor|reflectivity|metallicity|glossiness|transmission)\\b"
+    },
+    {
+      "name": "constant.numeric.mdg",
+      "match": "(?<!\\w)(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?\\b"
+    },
+    {
+      "name": "constant.language.mdg",
+      "match": "\\b(true|false)\\b"
+    },
+    {
+      "name": "keyword.operator.mdg",
+      "match": "[+*/=:%^-]"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+---
+title: 2. Sweep a frame
+description: Define a round line profile and carry it around a circular path to form the badge's outer ring.
+---
+
+import { TutorialExample, TutorialNav } from '@/components/tutorial';
+
+Keep the center marker, and give it a green tubular frame. This chapter separates
+the **cross-section** of a tube from the **path** along which that section travels.
+No font file is needed.
+
+## Load the complete step
+
+Replace the previous source with this download and compile in WebGL2 or WebGPU
+raster mode. The `marker` parameter still controls only the center sphere.
+
+<TutorialExample file="02-profile.mdg" />
+
+## Define the round section
+
+`ROUND` emits sixteen profile vertices. Each repeated `rz 22.5` rotates to the
+next point. The command-local `ry 90 z .16` places the point on a circle of radius
+`.16` and orients its normal outward. `CLOSE` connects the last section point to
+the first.
+
+This is the established single-loop profile syntax. You do not need `CONTOUR`
+blocks for a section containing only one loop, and older profiles remain valid.
+
+## Carry it around the ring
+
+`RING` moves to a starting position at radius `1.4`, then makes seventy-two
+five-degree turns. Each turn uses `LINETO(ROUND)` to connect corresponding section
+points at consecutive path frames. Two half-angle rotations straddle the chord;
+`.1221302846` is an approximate chord length for radius `1.4` and a five-degree step.
+
+The path comes back around to its start. We omit `CAP` here because this ring is
+a closed sweep; adding endpoint caps would put coincident faces at the seam.
+The engine does not automatically repair arbitrary sweep self-intersections.
+
+## Keep the parts independent
+
+`MAIN` calls `RING` and `CENTER` separately, giving each its own color context.
+The path transforms inside `RING` return with that rule call instead of moving the
+center marker. This is a useful pattern for building larger models from local parts.
+
+## Check your result
+
+The green ring should surround the warm center marker without changing its size
+control. The section has sixteen sides; increase its sample count only if you also
+adjust the rotation increment to complete 360 degrees.
+
+Next, replace the center with [a local font outline](/docs/tutorials/font).
+For holes in an authored cross-section, see the separate
+[compound-profile guide](/docs/guides/profiles).
+
+<TutorialNav current="profile" />

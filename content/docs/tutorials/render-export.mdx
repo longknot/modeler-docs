@@ -1,0 +1,69 @@
+---
+title: 5. Render and export
+description: Add metallic materials, two authored lights and a floor, then capture the badge as an image or STL.
+---
+
+import { TutorialExample, TutorialNav } from '@/components/tutorial';
+
+Finish the badge in the **webapp**. The initial VS Code extension offers raster
+preview, so this step's explicit materials and ray-tracing controls require the
+browser workspace and a working WebGPU adapter.
+
+## Prepare the tracing view
+
+Select **Ray tracing** in the webapp's renderer control. Bind the
+<a href="/tutorials/modeler-tutorial.otf" download>tutorial font</a> as `local-font`, then compile this
+complete source. If a raster backend reports unsupported material model
+`RND-E006`, choose the path tracer explicitly; there is no automatic fallback.
+
+<TutorialExample file="05-render-export.mdg" />
+
+## Give each part a material
+
+`BADGE` still follows `SPIN`. Before calling `RING`, it assigns a green material
+with metallicity `.85` and glossiness `.85`. It then gives the letter a gold base
+color, metallicity `.7` and glossiness `.7`. The lower metallicity leaves a diffuse
+contribution that keeps the flat letter readable in this lighting.
+
+Lower glossiness broadens reflection sampling. It can also make low-sample renders
+noisier. The floor uses a darker, rougher material so the badge has a surface to
+cast shadows onto. Material assignments are scoped through rule calls; changing
+the letter's material does not go back and change the ring.
+
+## Compose the scene
+
+`CAMERA` and `TARGET` define an authored view. `LIGHTS` places two spherical
+emitters using `LIGHT`, including their radius and RGB intensity. Their scene
+intensities are deliberate inputs to the final render.
+
+For the closest match in the webapp, select **Scene intensities** lighting, ordinary
+reflection sampling and stochastic indirect lighting. Leave photon mapping off.
+The reference uses seed `0`, **four surface interactions**, exposure `1`, and
+**256 samples at 768 × 768**, paused at **0.30s**. The capture environment is a
+dim neutral value `[.015, .015, .015]`; host defaults and available controls may
+differ. The complete machine-readable setup is in the
+[capture manifest](/tutorials/renders.json).
+
+The PNG is a reference result, not a timing or bit-exact guarantee. Different GPUs,
+fonts, preview exposure or lighting conventions can change its appearance. If
+rendering is slow, first use a smaller resolution/sample count to check the view,
+then raise quality for the final image.
+
+## Capture a scene image
+
+Pause playback and seek to your chosen pose. Use **Export PNG** to capture the
+scene without editor controls. In the webapp, ray-tracing PNG export uses the
+selected tracing resolution. Increasing samples takes more work; allow the image
+to converge before assessing rough reflections.
+
+## Export geometry
+
+Use **Export STL** for a geometric copy at the selected pose. STL does not preserve
+colors, metallicity, lighting, the camera or timeline animation. Keep the `.mdg`
+source and the font resource with your project if you want to edit the badge again.
+
+You now have one model expressed as reusable geometry rules, a font profile,
+an animation track and a rendering setup. Next experiments could replace `B`,
+adjust the tube section, or change the animation without rebuilding the scene.
+
+<TutorialNav current="render-export" />

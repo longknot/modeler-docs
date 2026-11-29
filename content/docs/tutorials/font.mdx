@@ -1,0 +1,50 @@
+---
+title: 3. Add a font outline
+description: Replace the marker with a capped B profile while preserving the glyph's two holes.
+---
+
+import { TutorialExample, TutorialNav } from '@/components/tutorial';
+
+The badge now gets a letter. `GLYPHS` supplies the letter's contours; the same line
+sweep machinery used for the ring gives those outlines depth.
+
+## Bind a font
+
+For the reference shape, <a href="/tutorials/modeler-tutorial.otf" download>download the tutorial font</a>.
+In the webapp, choose **Open font**. In VS Code, use **Modeler: Open Local Font** or
+**Open font** in the preview. Select the downloaded file to bind it as `local-font`.
+
+You can use another local TTF/OTF containing `B`; its outlines and proportions will
+differ. The supplied font is intentionally tiny and contains only `B`, `Q` and
+space. It is a reproducible fixture, not a full text font.
+
+<TutorialExample file="03-font.mdg" />
+
+## Replace the center rule
+
+`MAIN` now calls `LETTER` instead of `CENTER`. The ring remains unchanged.
+`LETTER` starts the section at `z = -.12`, then moves it forward `.24` with
+`LINETO(GLYPH)`. This places the letter around the middle of the ring's depth.
+
+Inside `GLYPH`, `GLYPHS("local-font", "B", .002)` generates a closed compound
+profile in em units. `CAP` fills the two path ends while preserving the glyph's
+holes. It belongs at profile scope, outside any `CONTOUR` block.
+
+## Understand the resource name
+
+`local-font` is a host binding, not a filename or installed-font lookup. Opening
+this `.mdg` on another machine does not supply the font. The recipient must select
+it explicitly. A worker restart or app reload clears the session binding.
+
+If you see a missing-resource diagnostic, select the font and compile again. If
+a different font does not fit the ring, adjust the letter's position or the scale
+at the `LETTER` call. Smaller curve tolerance can improve curved edges at the cost
+of more geometry; the rectangular reference B does not need a very fine tolerance.
+
+## Check your result
+
+You should see a gold B inside the green frame. Both counters of the B remain
+open. This step uses basic outline layout rather than complex shaping or bidi.
+See [local font outlines](/docs/guides/fonts) for supported formats and limits.
+
+<TutorialNav current="font" />

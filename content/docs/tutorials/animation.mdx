@@ -1,0 +1,51 @@
+---
+title: 4. Animate the badge
+description: Spin the frame and letter together with a sampled transform track, then inspect a fixed pose.
+---
+
+import { TutorialExample, TutorialNav } from '@/components/tutorial';
+
+Animate the complete badge as one assembly. Keep `local-font` bound from the
+previous chapter, or <a href="/tutorials/modeler-tutorial.otf" download>select the tutorial font again</a>
+after restarting your host.
+
+## Load the animation
+
+Compile this step in the webapp or VS Code raster preview. A positive duration
+makes play/pause and seek controls available.
+
+<TutorialExample file="04-animation.mdg" />
+
+## Create a frame track
+
+`duration 4` declares a four-second timeline. `SPIN` emits ninety-six `FRAME`
+samples at `fps 24`. Its repeated `ry 3.75` increments the rotation, building one
+turn's worth of samples.
+
+The `MAIN : SPIN` iterator clause applies that sampled transform to the whole
+assembly. Both nested calls inherit it, so the ring and letter turn together.
+The individual geometry rules remain the same as the previous chapter.
+
+There is no implicit `t` variable in the DSL. The host evaluates this track at an
+explicit time; the timeline controls supply that sample.
+
+## Play, pause and seek
+
+Choose **Play**, let the badge turn, and pause. Seek to about `0.30s` for the pose
+shown in the reference image. At another time the badge may face away from you;
+that is expected for a three-dimensional letter with filled front/back caps.
+
+Use orbit controls to inspect its thickness independently of the animated pose.
+Reset view clears manual camera offsets without rewriting the animation track.
+Recompiling the source refreshes the timeline at its start.
+
+## Check your result
+
+The ring and B should stay together throughout playback. Seeking to the same time
+with the same source, font and parameters reproduces the pose. Exporting STL at a
+selected time bakes that pose into geometry; it does not produce an animation file.
+
+The final chapter moves to the browser workspace's path tracer to add metallic
+materials, authored lights, a floor and a deliberate final capture.
+
+<TutorialNav current="animation" />

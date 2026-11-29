@@ -1,0 +1,36 @@
+---
+title: Specifications and architecture
+description: Browse the canonical behavior contracts and architecture decisions with their current source metadata.
+full: true
+---
+
+import { SpecCatalog } from '@/components/spec-catalog';
+
+The files in `modeler-v2/spec/` are the source of truth. These guides provide
+reader-facing explanations; they do not replace specification approval or
+requirement-to-test traceability.
+
+This catalogue is generated from the canonical checkout when the documentation is
+prepared. Each link opens an exact, read-only **Markdown source snapshot** included
+in this static build. It describes that build's sources, not a live status feed.
+Rebuilding from an updated checkout refreshes the catalogue and copies.
+
+## Read status labels literally
+
+- **Draft / In review:** proposals that may change; do not assume implementation.
+- **Approved:** an accepted contract, which may still await implementation.
+- **Implemented:** implementation exists; verification is a separate step.
+- **Verified:** the specification has implementation and conformance evidence.
+- **Deferred / Superseded:** parked or replaced work, as described in the source.
+
+Architecture decision records use their own labels, such as **Accepted**. They do
+not acquire a specification's Verified status. Dates are shown only when present
+in the original metadata; a missing update date is not invented.
+
+## Useful starting points
+
+SPEC-0010 covers grammar, SPEC-0100 the public API, SPEC-0130 the rendering contract,
+SPEC-0190 the production path tracer, SPEC-0300 compound profiles and SPEC-0310 local
+font resources. ADRs explain architectural decisions behind those contracts.
+
+<SpecCatalog />

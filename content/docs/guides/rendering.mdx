@@ -1,0 +1,67 @@
+---
+title: Rendering and capabilities
+description: Choose between raster preview and WebGPU path tracing, with clear engine and editor boundaries.
+---
+
+The engine separates rendering **technology** from rendering **mode**. WebGL2 and
+WebGPU are technologies. Raster and path-traced rendering are modes. A host chooses
+a backend explicitly; a missing capability is an error rather than a silent switch.
+
+## Where each mode is available
+
+| Backend | Engine | Webapp | Initial VS Code extension |
+| --- | --- | --- | --- |
+| WebGL2 raster | Yes, default backend | Yes, default preview | Yes, default preview |
+| WebGPU raster | Yes, asynchronous factory | Yes | Yes, where the webview supports it |
+| WebGPU path tracer | Yes | Yes, ray-tracing controls | Not surfaced in the first release |
+
+WebGPU depends on the browser/webview, operating system and adapter. The workspace's
+native Chrome/NVIDIA automation is a testing configuration; it does not force the
+GPU used by your browser or VS Code installation.
+
+## Raster preview
+
+Raster backends are useful for interactive modeling and animation. They share the
+engine's geometry and camera contracts. The webapp supplies its own matching
+GLSL/WGSL preview shaders. Built-in raster backends retain their legacy shading
+scope and reject unsupported explicit material models.
+
+A `MATERIAL` declaration describes more than a raster preview necessarily shades.
+Choose the path tracer in the webapp to assess reflection, metallicity and rough
+surface behavior. Library hosts should check backend capabilities instead of
+assuming the same shader features across technologies.
+
+## Path tracing is implemented
+
+The production WebGPU path tracer and later reflection, spherical-light, BVH normal
+map, photon-mapping and glossiness extensions have **Verified** specifications.
+Older notes describing the path tracer as an unimplemented Draft are historical.
+See SPEC-0190 and SPEC-0220 through SPEC-0290 in the
+[specification index](/docs/reference/specifications).
+
+The webapp exposes progressive sample counts, resolution and lighting controls.
+Higher resolution increases pixel work; more samples improve convergence at extra
+cost. Reflective chains, long paths and photon preparation add further work. A
+small raster preview and a converged path-traced image serve different purposes.
+
+## Normal maps, photons and glossy surfaces
+
+BVH normal-map lighting caches diffuse illumination at geometric locations.
+Photon mapping adds a separate light-transport approximation for supported caustic
+paths. Their use and suppression rules are constrained by the transport model;
+they are not universal replacements for ordinary scattering.
+
+Glossiness changes reflection sampling: ideal surfaces take the sharp branch,
+while lower glossiness uses rough GGX reflection. Photon/targeted caches and
+terminal normal-map replacements remain restricted to supported ideal chains.
+Rough reflections can need more samples and may remain noisy at low sample counts.
+
+## Export the selected result
+
+STL contains geometry, baking the selected animation pose. PNG captures a scene
+image from the selected backend. It contains no editor controls. Raster export in
+the webapp is square at 1024 pixels; tracing export uses its selected resolution.
+The VS Code extension has its own 64–2048 square PNG setting.
+
+For integrations, read the [public API overview](/docs/reference/api) and the
+rendering contract in [SPEC-0130](/source/spec/0130-rendering-backend-contract.md).

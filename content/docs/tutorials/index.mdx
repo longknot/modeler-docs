@@ -1,0 +1,47 @@
+---
+title: Build an orbital badge
+description: A five-part project that connects shapes, swept profiles, font outlines, animation and a finished render.
+---
+
+Build a small badge with a green circular frame and a gold center. Start with a
+sphere, replace its center with a letter, animate the complete badge, and finish
+with a metallic path-traced image and geometry export.
+
+## What you will make
+
+1. [Start with a shape](/docs/tutorials/shape): an entry rule, color and a size parameter.
+2. [Sweep a frame](/docs/tutorials/profile): turn a circular section into the outer ring.
+3. [Add a font outline](/docs/tutorials/font): replace the center marker with an extruded `B`.
+4. [Animate the badge](/docs/tutorials/animation): use a sampled frame track and seek to a pose.
+5. [Render and export](/docs/tutorials/render-export): add metals, lights and a floor, then export.
+
+Every chapter includes a complete downloadable `.mdg` file, its full source and an
+image rendered from that file. You do not need to assemble fragments from earlier
+chapters to make a download run.
+
+## Before you begin
+
+Open the [browser workspace](/docs/quickstart), or use the
+[VS Code extension](/docs/guides/vscode) for the first four chapters. The final
+chapter uses the webapp's ray-tracing mode, which is not exposed by the initial
+extension. It requires a browser/adapter supporting WebGPU.
+
+For the letter, use any local TTF/OTF containing `B`. To reproduce the reference
+outlines exactly, <a href="/tutorials/modeler-tutorial.otf" download>download the original tutorial font</a>.
+This tiny synthetic font contains `B`, `Q` and space. It was authored for modeler
+fixtures and is provided under the [project license](/tutorials/LICENSE.txt); no third-party font outlines
+are included. A different font changes the badge's letter shape and spacing.
+
+## About the images
+
+The images are reference captures, not embedded interactive renderers. Raster
+captures use two host preview lights, so lighting in your editor may differ. Font
+chapters use the supplied synthetic font. The animation references show `0.30s`.
+The final image uses the actual WebGPU path tracer at 768 × 768 and 256 samples.
+
+The [capture manifest](/tutorials/renders.json) records engine identity, browser,
+adapter, source/font/image hashes and rendering settings. The font fixes outline
+geometry; reference PNGs need not be bit-identical on different GPUs or browsers.
+Normal documentation builds do not run a renderer.
+
+[Begin with a shape →](/docs/tutorials/shape)

@@ -1,0 +1,94 @@
+---
+title: Line and compound profiles
+description: Sweep an existing line profile, preserve old syntax, and add holes with explicit contours.
+---
+
+A line profile defines the local section connected between consecutive path
+frames. Select a default with `linerule PROFILE`, or select a named profile at a
+command with `LINETO(PROFILE)` or `ALINETO(PROFILE)`.
+
+## Existing profiles still work
+
+This uses the established single-loop syntax:
+
+```mdg title="single-profile.mdg"
+startshape MAIN
+linerule SECTION
+
+rule SECTION {
+  12*{ rz 30 } VERTEX { ry 90 z .3 }
+  CLOSE
+  CAP
+}
+
+rule MAIN {
+  R .2 G .8 B .6
+  LINETO { z 1 }
+  LINETO { z 1 rz 20 s .8 }
+}
+```
+
+`CLOSE` connects the profile's last point back to its first. `CAP` fills eligible
+path endpoints. It does not add caps at every internal segment join.
+
+The compound-profile extension is additive. Old `linerule`, named-profile selectors,
+and rules containing bare `VERTEX`, `CLOSE` and `CAP` require no migration.
+
+## Add a hole with separate contours
+
+A compound profile collects independent point loops. Each loop belongs inside its
+own `CONTOUR` block; place the profile-wide `CAP` outside those blocks:
+
+```mdg title="hollow-section.mdg"
+startshape MAIN
+
+rule MAIN {
+  R .3 G .8 B 1
+  LINETO(HOLLOW) { z 1 }
+  LINETO(HOLLOW) { z 1 rz 20 s .8 }
+}
+
+rule HOLLOW {
+  CONTOUR {
+    VERTEX { x -1 y -1 }
+    VERTEX { x 1 y -1 }
+    VERTEX { x 1 y 1 }
+    VERTEX { x -1 y 1 }
+    CLOSE
+  }
+  CONTOUR {
+    VERTEX { x -.5 y -.5 }
+    VERTEX { x -.5 y .5 }
+    VERTEX { x .5 y .5 }
+    VERTEX { x .5 y -.5 }
+    CLOSE
+  }
+  CAP
+}
+```
+
+The two loops have opposite winding. Under the nonzero fill rule, the inner one
+forms a hole. Separate outer contours can also represent disconnected islands.
+Positions and authored normals retain the established profile semantics; for
+shaded authored walls, orient point normals to suit the section. Font outlines
+supply generated outward normals automatically.
+
+## Reuse helper rules
+
+You may call ordinary vertex-generating rules inside `CONTOUR { ... }`. Their
+output is collected into that contour. Keep a helper's `CAP` outside the contour
+when adapting an old capped profile into a compound one.
+
+Do not mix bare profile vertices or a bare profile-level `CLOSE` with explicit
+contour blocks. Nested contours and a `CAP` inside a contour are errors.
+
+## Current boundaries
+
+Closed compound sections must be simple, non-touching XY loops. Crossing or
+overlapping boundaries are rejected. Open, uncapped contours remain independent
+polylines. The engine connects corresponding points along the path; it does not
+solve swept self-collisions, bevels or changes in contour topology.
+
+See SPEC-0125, SPEC-0126 and SPEC-0300 in the
+[canonical specifications](/docs/reference/specifications). For contours from a
+font file, continue to [local font outlines](/docs/guides/fonts).

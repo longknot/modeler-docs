@@ -1,0 +1,32 @@
+// Orbital badge, step 4: bind a local font, then play or seek.
+startshape MAIN
+duration 4
+
+rule SPIN fps 24 {
+  96*[ry 3.75] FRAME {}
+}
+
+rule MAIN : SPIN {
+  RING { R .15 G .8 B .55 }
+  LETTER { R .95 G .65 B .2 }
+}
+
+rule ROUND {
+  16*{ rz 22.5 } VERTEX { ry 90 z .16 }
+  CLOSE
+}
+
+rule RING {
+  MOVETO { x 1.4 rx -90 }
+  72*{} LINETO(ROUND) { ry -2.5 z .1221302846 ry -2.5 }
+}
+
+rule LETTER {
+  MOVETO { x -.45 y -.5 z -.12 }
+  LINETO(GLYPH) { z .24 }
+}
+
+rule GLYPH {
+  GLYPHS("local-font", "B", .002)
+  CAP
+}

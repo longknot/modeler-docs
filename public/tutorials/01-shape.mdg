@@ -1,0 +1,8 @@
+// Orbital badge, step 1: a parameterized center marker.
+param float marker = .75 [.25, 1]
+startshape MAIN
+
+rule MAIN {
+  R .95 G .65 B .2
+  BALL { s $marker }
+}
