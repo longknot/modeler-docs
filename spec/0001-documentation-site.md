@@ -42,6 +42,11 @@ Authoring requires the sibling engine checkout; published out/ is independent.
 - **DOC-R002** (MUST) The site MUST provide readable navigation, table of contents,
   descriptive page metadata, keyboard-accessible links/search/theme controls,
   light/dark themes and layouts without horizontal page overflow at390/1440px.
+  Shared navigation MUST expose external links labeled GitHub to
+  https://github.com/longknot/modeler and Playground to
+  https://modeler.longknot.com/, on the home and documentation layouts, including
+  mobile navigation. These links MUST NOT require external requests until activated.
+
 - **DOC-R003** (MUST) Fumadocs search MUST use a generated local static index and
   browser-side querying. Searches for GLYPHS and VS Code MUST find their actual
   guide pages on a plain static file server; no remote search service may be used.
@@ -227,3 +232,15 @@ are future additions.
   tutorials refreshed engine provenance without weakening integrity checks.
   Evidence and owner activation steps are recorded in HANDOVER.md; no remote
   configuration, publication or push performed during local preparation.
+
+- 2026-12-09 — Owner-requested navigation amendment: DOC-R002 adds labeled library
+  GitHub and playground links in shared home/docs navigation, including mobile.
+  Approved under ADR-0009 after authoring self-review: exact destinations, labels
+  and responsive visibility are testable; external links add no build/runtime
+  dependency and existing no-external-request browser assertions remain intact.
+
+- 2026-12-09 — Shared external navigation verified: full check passes and actual
+  software Chromium confirms exact GitHub/Playground URLs and visible labels in
+  desktop home/docs layouts and both mobile menus. Existing browser assertions,
+  including no unsolicited external requests, remain passing. Evidence in
+  HANDOVER.md; no publication or push.

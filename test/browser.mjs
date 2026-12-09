@@ -6,6 +6,20 @@ import { launchTestBrowser, withCleanup } from "./browser-session.mjs";
 
 const server = await staticServer();
 let session;
+async function assertProjectLinks(page) {
+  for (const [name, href] of [
+    ["GitHub", "https://github.com/longknot/modeler"],
+    ["Playground", "https://modeler.longknot.com/"],
+  ]) {
+    const links = page.getByRole("link", { name, exact: true });
+    const visible = [];
+    for (const link of await links.all())
+      if (await link.isVisible()) visible.push(link);
+    assert.ok(visible.length > 0, `${name} navigation is visible`);
+    for (const link of visible)
+      assert.equal(await link.getAttribute("href"), href);
+  }
+}
 await withCleanup(
   async () => {
     // Static docs need no WebGL; use CPU compositing for stable CI screenshots.
@@ -38,6 +52,7 @@ await withCleanup(
     });
     await page.goto(`${server.url}/`);
     await page.getByRole("heading", { name: /Small rules/ }).waitFor();
+    await assertProjectLinks(page);
     await page.screenshot({
       path: "/tmp/modeler-docs-home-desktop.png",
       fullPage: true,
@@ -63,6 +78,7 @@ await withCleanup(
       const response = await page.goto(server.url + route);
       assert.equal(response.status(), 200);
       assert.ok((await page.title()).includes("Modeler v2"));
+      await assertProjectLinks(page);
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -177,11 +193,19 @@ await withCleanup(
       path: "/tmp/modeler-docs-home-mobile.png",
       fullPage: true,
     });
+    await page
+      .getByRole("button", { name: "Toggle Menu", exact: true })
+      .click();
+    await assertProjectLinks(page);
+    await page
+      .getByRole("button", { name: "Toggle Menu", exact: true })
+      .click();
     await page.goto(`${server.url}/docs/quickstart/`);
     await page
       .getByRole("button", { name: /Open Sidebar|Toggle Sidebar|Show Sidebar/ })
       .first()
       .click();
+    await assertProjectLinks(page);
     await page
       .getByRole("link", { name: "Local font outlines", exact: true })
       .first()

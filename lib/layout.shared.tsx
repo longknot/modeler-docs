@@ -29,6 +29,16 @@ export function baseOptions(): BaseLayoutProps {
       { text: "Tutorials", url: "/docs/tutorials" },
       { text: "API", url: "/docs/reference/api" },
       { text: "VS Code", url: "/docs/guides/vscode" },
+      {
+        text: "Playground",
+        url: "https://modeler.longknot.com/",
+        external: true,
+      },
+      {
+        text: "GitHub",
+        url: "https://github.com/longknot/modeler",
+        external: true,
+      },
     ],
   };
 }

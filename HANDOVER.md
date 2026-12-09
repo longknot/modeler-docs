@@ -1,5 +1,21 @@
 # Documentation handover — 2026-12-09
 
+## Shared external navigation — 2026-12-09
+
+Owner requested GitHub and playground links in the documentation. Shared layout
+now includes labeled external links to https://github.com/longknot/modeler and
+https://modeler.longknot.com/. They appear in home/docs desktop navigation and
+both mobile menus. DOC-R002 amended before implementation; independent spec
+review approved exact destinations and responsive visibility.
+
+Node24 npm run check passes (13 tests,14/14 requirements,19 static HTML pages,
+1,020 local links/assets,106 canonical snapshots). Software Chromium browser
+suite passes with new visible-label/exact-href checks for desktop home/guides
+and mobile home/docs menus; existing search, themes, download, overflow and
+no-external-request assertions preserved. Logs: /tmp/modeler-docs-links-check.log
+and /tmp/modeler-docs-links-browser.log. No remote publication/push/commit.
+
+
 ## Current objective and result
 
 Prepared modeler-docs for owner-triggered GitHub Actions validation and GitHub
