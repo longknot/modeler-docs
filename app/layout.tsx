@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Provider } from "@/components/provider";
+import { withBasePath } from "@/lib/base-path.mjs";
 import "./global.css";
 export const metadata: Metadata = {
   title: {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   },
   description:
     "Learn the Modeler v2 language, line profiles, local fonts, renderers and VS Code workflow.",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: withBasePath("/favicon.svg") },
 };
 export default function Layout({ children }: LayoutProps<"/">) {
   return (

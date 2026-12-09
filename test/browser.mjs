@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { basePath, withBasePath } from "../lib/base-path.mjs";
 import { staticServer } from "../scripts/static-server.mjs";
 import { launchTestBrowser, withCleanup } from "./browser-session.mjs";
 
@@ -7,7 +8,8 @@ const server = await staticServer();
 let session;
 await withCleanup(
   async () => {
-    session = await launchTestBrowser();
+    // Static docs need no WebGL; use CPU compositing for stable CI screenshots.
+    session = await launchTestBrowser({ softwareArgs: ["--disable-gpu"] });
     const context = await session.browser.newContext({
       viewport: { width: 1440, height: 1100 },
       colorScheme: "light",
@@ -16,20 +18,25 @@ await withCleanup(
     const page = await context.newPage(),
       errors = [],
       badResponses = [],
-      external = [];
+      external = [],
+      outsideMount = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => {
-      if (response.url().startsWith(server.url) && response.status() >= 400)
+      if (
+        new URL(response.url()).origin === new URL(server.url).origin &&
+        response.status() >= 400
+      )
         badResponses.push([response.status(), response.url()]);
     });
     page.on("request", (request) => {
-      if (
-        /^https?:/.test(request.url()) &&
-        !request.url().startsWith(server.url)
-      )
+      if (!/^https?:/.test(request.url())) return;
+      const url = new URL(request.url());
+      if (url.origin !== new URL(server.url).origin)
         external.push(request.url());
+      else if (basePath && !url.pathname.startsWith(`${basePath}/`))
+        outsideMount.push(request.url());
     });
-    await page.goto(server.url);
+    await page.goto(`${server.url}/`);
     await page.getByRole("heading", { name: /Small rules/ }).waitFor();
     await page.screenshot({
       path: "/tmp/modeler-docs-home-desktop.png",
@@ -74,14 +81,17 @@ await withCleanup(
       const image = page.getByRole("img", { name: chapter.alt, exact: true });
       await image.scrollIntoViewIfNeeded();
       await image.waitFor();
-      await page.waitForFunction((src) => {
-        const img = Array.from(document.images).find(
-          (img) => img.getAttribute("src") === src,
-        );
-        return img?.complete && img.naturalWidth === 768;
-      }, `/tutorials/${chapter.image}`);
+      await page.waitForFunction(
+        (src) => {
+          const img = Array.from(document.images).find(
+            (img) => img.getAttribute("src") === src,
+          );
+          return img?.complete && img.naturalWidth === 768;
+        },
+        withBasePath(`/tutorials/${chapter.image}`),
+      );
       const download = page.locator(
-        `a[download][href="/tutorials/${chapter.file}"]`,
+        `a[download][href="${withBasePath(`/tutorials/${chapter.file}`)}"]`,
       );
       assert.equal(await download.count(), 1);
       const response = await context.request.get(
@@ -150,9 +160,11 @@ await withCleanup(
         .first();
       await result.waitFor();
       await result.click();
-      await page.waitForURL((url) => url.pathname.includes(destination));
+      await page.waitForURL((url) =>
+        url.pathname.startsWith(withBasePath(destination)),
+      );
     }
-    await page.goto(server.url);
+    await page.goto(`${server.url}/`);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(
       await page.evaluate(
@@ -189,9 +201,10 @@ await withCleanup(
     assert.deepEqual(errors, []);
     assert.deepEqual(badResponses, []);
     assert.deepEqual(external, []);
+    assert.deepEqual(outsideMount, []);
     await context.close();
     console.log(
-      "PASS [DOC-R002] [DOC-R003] [DOC-R007] [DOC-R008] [DOC-R010] static-only routes, search(GLYPHS/VS Code), keyboard, light/dark and390/1440px navigation; no page errors, missing assets or external requests.",
+      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R007] [DOC-R008] [DOC-R010] static-only routes, search(GLYPHS/VS Code), keyboard, light/dark and390/1440px navigation; no page errors, missing assets or external requests.",
     );
   },
   async () =>

@@ -1,2 +1,2 @@
-for (const file of ["content", "examples", "tutorials"])
+for (const file of ["content", "examples", "tutorials", "deployment"])
   await import(`../test/${file}.test.mjs`);

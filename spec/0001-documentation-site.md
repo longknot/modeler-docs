@@ -1,10 +1,10 @@
 ---
 id: SPEC-DOC-0001
 title: Initial Modeler v2 Documentation Site
-status: Verified
+status: Approved
 owners: [core]
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-09
 ---
 
 # Initial Modeler v2 Documentation Site
@@ -24,7 +24,7 @@ webapp users, VS Code users and library integrators without changing engine APIs
 
 Landing page, docs navigation/TOC, local static search, initial accurate guides,
 API overview and generated canonical-spec index. No embedded live GPU playground,
-auto-generated complete API reference, deployment/publication, login, analytics,
+auto-generated complete API reference, remote changes during local preparation, login, analytics,
 cloud search, remote fonts, AI endpoint or copying legacy model corpus.
 
 ## Terminology
@@ -72,7 +72,9 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   content/example/link checks, exact requirement coverage, and actual browser
   checks of static-only navigation, dark/light modes, mobile layout and search,
   with no page errors/broken same-origin assets/remote network dependencies.
-  Engine npm run check MUST pass. No publication or push is authorized.
+  Engine npm run check MUST pass. Local preparation performs no remote publication
+  or push; subsequent owner main pushes/manual workflow runs may publish the
+  reviewed artifact under DOC-R013.
 
 - **DOC-R008** (MUST) A five-chapter orbital-badge tutorial MUST progress through
   shape, swept profile, local font, animation and render/export. Each chapter MUST
@@ -93,12 +95,23 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   Actual static-browser tests MUST verify chapter navigation, loaded images and
   downloadable source/font availability. No embedded live renderer is added.
 
+- **DOC-R011** (MUST) Static exports MUST work with an empty base path (root/custom-domain hosting) or /modeler-docs (project Pages hosting), selected at build time by NEXT_PUBLIC_BASE_PATH. Internal navigation, local search requests/results, tutorial images/source/font downloads, favicon and canonical Markdown links MUST remain within the selected mount, without broken same-origin requests. Invalid base paths MUST fail explicitly. Local root behavior and existing content/metadata/example checks MUST be preserved.
+- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is /modeler-docs; DOCS_BASE_PATH repository variable / selects root/custom-domain hosting. MODELER_REF selects a matching canonical revision, default main. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
+- **DOC-R013** (MUST) A separate Pages deployment job MUST depend on successful validation and publish only main push/manual runs, using github-pages environment and pages:write/id-token:write permissions confined to that job. PR and non-main manual runs MUST NOT deploy. Actions MUST use Node24-based versions, including the Pages artifact uploader's underlying JavaScript action.
+- **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, MODELER_REF pinning and render-provenance compatibility, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
+
 ## Grammar and Interface
 
 No DSL or public engine API changes. Use Markdown/MDX plus Fumadocs layouts.
 Site local development port3000, static preview port4173 by default. Sibling source
 path may be overridden by MODELER_ROOT. Generated public/source/spec/ and
-public/source/adr/ retain original filenames and bytes. Node22+ authoring tools.
+public/source/adr/ retain original filenames and bytes. Node24 CI/authoring target (.nvmrc), with existing >=22 engine range retained.
+NEXT_PUBLIC_BASE_PATH defaults to empty locally; / normalizes to empty, and a
+nonempty absolute path such as /modeler-docs may have one trailing slash removed.
+Reject protocol/relative paths, empty interior segments, traversal, backslashes,
+queries and fragments. Use Next basePath for router links and a shared helper for
+plain assets/downloads/static search. Canonical catalogue source URLs remain
+base-neutral so on-disk snapshot/hash checks keep their exact byte semantics.
 
 ## Semantics
 
@@ -116,7 +129,8 @@ No IR changes. Source/code examples remain plain .mdg and public API calls.
 Missing canonical checkout must fail preparation with actionable instructions;
 never fabricate source statuses or links. Font guides state that local-font must
 be supplied explicitly. Broken internal links/examples must fail checks rather
-than be hidden. No deployment host/domain is assumed.
+than be hidden. Invalid base-path configuration fails before building. NEXT_PUBLIC_BASE_PATH is
+build-time configuration; changing mounts requires a fresh build. No hostname is assumed.
 
 ## Acceptance Criteria
 
@@ -148,6 +162,10 @@ Then its displayed metadata and downloadable Markdown match the original
 | DOC-R008 | test/tutorials.test.mjs + test/browser.mjs |
 | DOC-R009 | test/tutorials.test.mjs + scripts/render-tutorials.mjs |
 | DOC-R010 | test/tutorials.test.mjs + test/examples.test.mjs + test/browser.mjs |
+| DOC-R011 | test/deployment.test.mjs base selection and link/server checks; scripts/check-output.mjs and test/browser.mjs against root and project exports |
+| DOC-R012 | test/deployment.test.mjs parsed CI triggers/checkouts/Node/runner/install/check/browser/artifact/ref settings; local reproduction of both builds |
+| DOC-R013 | test/deployment.test.mjs deployment event/ref matrix, dependency, permissions/environment and action-version assertions |
+| DOC-R014 | test/deployment.test.mjs setup/documentation evidence; README and HANDOVER verification |
 
 ## Parity Notes
 
@@ -192,3 +210,7 @@ are future additions.
   Raw manifest/spec download anchors prevent page-prefetch404s. Existing8tests,
   10/10DOC coverage, static build/link validation and native static-browser suite
   pass (19HTML,971links/assets,57canonical entries). No new requirements or deploy.
+
+- 2026-12-09 — Proposed owner-requested GitHub CI/Pages preparation before implementation: DOC-R011..014 cover base-aware Next/Fumadocs static routing/assets/search, Node24/Ubuntu24 checked builds, main-only publication and setup docs. Local baseline detects tutorial render engine identity drift; refresh actual engine reference images under existing DOC-R009/010 rather than relaxing provenance checks. Canonical engine specs/ADRs remain read-only inputs.
+
+- 2026-12-09 — Pages amendment approved under ADR-0009 after independent spec review and authoring self-review. Base selection/validation, exact source snapshot semantics, guarded CI/artifact publication and root/project browser checks are observable; reject encoded traversal, verify real prefixed search navigation and separately build both mounts. No remote writes are performed by local preparation.

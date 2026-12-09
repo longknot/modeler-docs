@@ -13,3 +13,15 @@ source-derived display, original fixture font, real seeded reference captures an
 hash manifest. Test compilation/animation, provenance integrity and static-browser
 chapter/image/source/font access. Independent amendment and conformance reviews
 approved; implementation and all verification completed (see HANDOVER.md).
+
+## GitHub Pages preparation — 2026-12-09
+
+DOC-R011: add tagged root/project normalization and path tests first; implement
+Next basePath and manual asset/search/download prefixes, strict mounted preview
+and output validation. DOC-R012/013: tagged parsed workflow tests, sibling engine
+validation, Node24/Ubuntu24 browser checks and guarded out-only deployment.
+DOC-R014: setup/base/ref/Pages instructions and handover. Preserve all earlier
+checks; refresh actual tutorial renders to resolve baseline engine identity drift.
+Build/check/browser-test root first, then rebuild and check/browser-test project
+prefix; keep canonical engine specs/ADRs read-only. Independent conformance before
+Verified; no commit/push/publication by this task.

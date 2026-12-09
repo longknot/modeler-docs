@@ -1,9 +1,9 @@
 {
   "engine": {
     "version": "0.1.0",
-    "sha256": "9567849d48b28679bd7058021c40b43c5b017499fea5a2cb982e5b9eba0119e3"
+    "sha256": "24fbc2869f85ae565d405cd3359867efc6a80d169a58349d4b24dbd5869220c7"
   },
-  "browser": "158.0.8127.88",
+  "browser": "158.0.8127.108",
   "adapter": {
     "vendor": "nvidia",
     "architecture": "pascal",
@@ -143,7 +143,7 @@
       "file": "04-animation.mdg",
       "image": "04-animation.png",
       "sourceSha256": "9e65b9e18183417aab211ef2ce3f54db614c6ea1295944f2bb7e8ecc78b16697",
-      "imageSha256": "7a2949798d0027d8c68f676358e97e8ca671b8d8a50154def489a47fd37a194f",
+      "imageSha256": "e01af52b9da6625939f169cf23708722ac833db9bd116d9faa1d6d674a49afd7",
       "width": 768,
       "height": 768,
       "backend": "webgl2",
@@ -184,7 +184,7 @@
       "file": "05-render-export.mdg",
       "image": "05-render-export.png",
       "sourceSha256": "36a1ad760f038792c54c3f3a8daee0b3502be7899ef20363288b0644efb63e45",
-      "imageSha256": "456662f58786d6d4735e295713e9ae6f5a9866460964fe08c54b3e6c418a7b12",
+      "imageSha256": "c6e4a59dd3e9255718557b21d0b9f884a2ba3fe603923eb9b080528592f8653d",
       "width": 768,
       "height": 768,
       "backend": "path-traced",

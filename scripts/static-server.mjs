@@ -1,6 +1,10 @@
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, relative, resolve } from "node:path";
+import {
+  basePath as configuredBase,
+  normalizeBasePath,
+} from "../lib/base-path.mjs";
 
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -16,8 +20,13 @@ const mime = {
   ".png": "image/png",
   ".ico": "image/x-icon",
 };
-export async function staticServer({ root = "out", port = 0 } = {}) {
+export async function staticServer({
+  root = "out",
+  port = 0,
+  basePath = configuredBase,
+} = {}) {
   const directory = resolve(root);
+  const mount = normalizeBasePath(basePath);
   await stat(join(directory, "index.html"));
   const server = createServer(async (req, res) => {
     try {
@@ -26,9 +35,17 @@ export async function staticServer({ root = "out", port = 0 } = {}) {
         res.end();
         return;
       }
-      const path = decodeURIComponent(
+      let path = decodeURIComponent(
         new URL(req.url ?? "/", "http://localhost").pathname,
       );
+      if (mount) {
+        if (!path.startsWith(`${mount}/`)) {
+          res.writeHead(404);
+          res.end("Outside documentation mount");
+          return;
+        }
+        path = path.slice(mount.length);
+      }
       let file = resolve(directory, `.${path}`);
       if (relative(directory, file).startsWith("..")) {
         res.writeHead(403);
@@ -69,10 +86,11 @@ export async function staticServer({ root = "out", port = 0 } = {}) {
     server.listen(port, "127.0.0.1", yes);
   });
   return {
-    url: `http://127.0.0.1:${server.address().port}`,
+    url: `http://127.0.0.1:${server.address().port}${mount}`,
     close: () =>
-      new Promise((yes, no) =>
-        server.close((error) => (error ? no(error) : yes())),
-      ),
+      new Promise((yes, no) => {
+        server.closeAllConnections();
+        server.close((error) => (error ? no(error) : yes()));
+      }),
   };
 }

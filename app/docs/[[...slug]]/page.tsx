@@ -7,6 +7,7 @@ import {
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { DocumentLink } from "@/components/document-link";
 import { getMDXComponents } from "@/components/mdx";
 import { source } from "@/lib/source";
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -20,7 +21,9 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX
-          components={getMDXComponents({ a: createRelativeLink(source, page) })}
+          components={getMDXComponents({
+            a: createRelativeLink(source, page, DocumentLink),
+          })}
         />
       </DocsBody>
     </DocsPage>

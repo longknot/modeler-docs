@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { basePath } from "../lib/base-path.mjs";
 
 async function pages(dir) {
   const files = [];
@@ -29,8 +30,14 @@ for (const file of files) {
   )) {
     const href = match[1].replaceAll("&amp;", "&");
     if (!href || /^(?:data:|blob:|mailto:|https?:|tel:)/.test(href)) continue;
-    const url = new URL(href, `http://local${route}`);
-    let target = resolve(root, `.${decodeURIComponent(url.pathname)}`);
+    const url = new URL(href, `http://local${basePath}${route}`);
+    if (basePath)
+      assert.ok(
+        url.pathname.startsWith(`${basePath}/`),
+        `Escaped base ${href} in ${file}`,
+      );
+    const pathname = url.pathname.slice(basePath.length);
+    let target = resolve(root, `.${decodeURIComponent(pathname)}`);
     assert.ok(!relative(root, target).startsWith(".."));
     let info;
     try {

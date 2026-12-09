@@ -2,7 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path.mjs";
 import chapters from "@/lib/tutorials.json";
+
 export async function TutorialExample({ file }: { file: string }) {
   const chapter = chapters.find((item) => item.file === file);
   if (!chapter) throw Error("Unknown tutorial source");
@@ -17,7 +19,7 @@ export async function TutorialExample({ file }: { file: string }) {
     >
       <figure>
         <Image
-          src={`/tutorials/${chapter.image}`}
+          src={withBasePath(`/tutorials/${chapter.image}`)}
           alt={chapter.alt}
           width={768}
           height={768}
@@ -32,7 +34,11 @@ export async function TutorialExample({ file }: { file: string }) {
         </figcaption>
       </figure>
       <p>
-        <a className="tutorial-download" href={`/tutorials/${file}`} download>
+        <a
+          className="tutorial-download"
+          href={withBasePath(`/tutorials/${file}`)}
+          download
+        >
           Download {file} ↓
         </a>
       </p>

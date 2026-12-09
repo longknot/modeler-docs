@@ -1,4 +1,6 @@
 import sources from "@/generated/sources.json";
+import { withBasePath } from "@/lib/base-path.mjs";
+
 export function SpecCatalog() {
   return (
     <div>
@@ -12,7 +14,7 @@ export function SpecCatalog() {
               .filter((doc) => doc.kind === kind)
               .map((doc) => (
                 <article className="spec-entry" key={doc.path}>
-                  <a href={doc.url}>
+                  <a href={withBasePath(doc.url)}>
                     {doc.id} · {doc.title}
                   </a>
                   <div className="spec-meta">

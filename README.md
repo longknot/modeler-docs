@@ -11,11 +11,19 @@ image. The small supplied B/Q/space font is original synthetic fixture data.
 
 ## Run locally
 
-Use Node.js 22+. Keep the canonical `modeler-v2` checkout beside `modeler-docs`.
+Use Node.js 24 (selected by `.nvmrc` and CI). Keep the canonical `modeler-v2` checkout beside `modeler-docs`.
 Preparation reads specs/ADRs from that checkout; it never changes them. Set
 `MODELER_ROOT` to use another source location.
 
-For the example/API checks, first install/build the engine from the workspace root:
+Clone both repositories as siblings, then install/build the engine for the
+example/API checks:
+
+```sh
+git clone https://github.com/longknot/modeler.git modeler-v2
+git clone https://github.com/longknot/modeler-docs.git modeler-docs
+```
+
+From their parent directory:
 
 ```sh
 cd modeler-v2
@@ -41,13 +49,60 @@ npm start
 traceability, the production export and static link/asset validation. The output
 is `out/`. `npm start` serves that directory at `http://127.0.0.1:4173`; use `PORT`
 to select another port. This is a basic local file server, not the Next.js server.
-A deployment can serve the complete `out/` directory at its site root. No deployment
-or domain is configured and nothing is published automatically.
+A deployment serves the complete `out/` directory. Next.js routing needs its base
+path at build time; root and project hosting use separate builds. Unlike the
+playground's relative Vite output, a docs export is tied to its selected base.
 
 Search uses Fumadocs' built-in static index, emitted at `/api/search` as a file.
 Despite that URL, no search API process runs after export. The complete generated
 index and all Next static assets must be uploaded with the HTML. Routes use trailing
 slashes for ordinary directory-index hosting.
+
+## GitHub Pages
+
+The checked-in **Validate and deploy documentation** workflow validates main
+pushes, pull requests and manual runs. It checks out both repositories under the
+sibling names above, installs both lockfiles on Node.js 24, runs the engine and
+docs full checks, then tests the exported site in software Chromium on
+`ubuntu-24.04`. CI publishes only the validated `out/` artifact; browser tests use
+static files, never a Next.js server. Tutorial rendering is not run in CI.
+
+Push matching library updates first, then commit/push this repository. In
+**Settings → Pages → Build and deployment → Source**, select **GitHub Actions**.
+The default project site is https://longknot.github.io/modeler-docs/.
+After workflow changes, start a new main workflow run (or push main); rerunning an
+old failed run retains the old workflow commit. PRs and non-main manual runs
+validate without publishing. Only the deployment job has Pages write permissions.
+No remote configuration or publication is performed by local preparation.
+
+Repository variables under **Settings → Secrets and variables → Actions → Variables**:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DOCS_BASE_PATH` | `/modeler-docs` | Project path. Set `/` for a custom domain serving the site root. |
+| `MODELER_REF` | `main` | Canonical library revision. Pin a commit/tag matching the checked-in tutorial render provenance for reproducible builds. |
+
+`NEXT_PUBLIC_BASE_PATH` is the corresponding local build setting. Root hosting is
+the local default; changing the path requires rebuilding. To reproduce the
+project deployment locally (POSIX shell):
+
+```sh
+NEXT_PUBLIC_BASE_PATH=/modeler-docs npm run check
+NEXT_PUBLIC_BASE_PATH=/modeler-docs MODELER_BROWSER=swiftshader npm run test:browser
+NEXT_PUBLIC_BASE_PATH=/modeler-docs npm start
+```
+
+Open the printed URL ending in `/modeler-docs/`. For custom-domain/root builds,
+use `NEXT_PUBLIC_BASE_PATH=/` in these commands and set `DOCS_BASE_PATH=/` on GitHub.
+Configure the custom domain and DNS in GitHub/DNS settings. Existing Next links,
+search, tutorial images/downloads and source snapshots respect the chosen mount.
+
+Tutorial images identify the exact engine build used to render them. If changing
+`MODELER_REF` causes the render-provenance check to fail, regenerate the five real
+images with `npm run tutorials:render` against that built engine and commit the
+images/manifest together; retain the integrity checks. Normal builds need no GPU.
+For the browser job install Chromium with `npx playwright install --with-deps chromium`.
+The default workflow assumes the canonical repository is public.
 
 ## Source of truth
 
