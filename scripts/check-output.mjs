@@ -33,7 +33,7 @@ for (const file of files) {
     const url = new URL(href, `http://local${basePath}${route}`);
     if (basePath)
       assert.ok(
-        url.pathname.startsWith(`${basePath}/`),
+        url.pathname === basePath || url.pathname.startsWith(`${basePath}/`),
         `Escaped base ${href} in ${file}`,
       );
     const pathname = url.pathname.slice(basePath.length);

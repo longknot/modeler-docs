@@ -1,3 +1,68 @@
+# Documentation handover — 2026-12-09
+
+## Current objective and result
+
+Prepared modeler-docs for owner-triggered GitHub Actions validation and GitHub
+Pages publication. The workflow validates pull requests and main/manual runs;
+only successful main push/manual runs upload/deploy the static out/ artifact.
+Node24 actions, Ubuntu24.04 browser validation, locked sibling library/docs
+checkouts and scoped Pages permissions are configured. No remote settings,
+publication, push or local commit was performed by this preparation run.
+
+NEXT_PUBLIC_BASE_PATH selects the local Next build mount. CI uses DOCS_BASE_PATH,
+default /modeler-docs; use / for custom-domain root. Separate root and project
+builds are required. Next routes, local search, favicon, source catalogue,
+manual MDX downloads and tutorial images/downloads respect the selected mount.
+Source metadata remains base-neutral and copied bytes remain exact.
+
+## Current verification
+
+- Root and /modeler-docs full npm run check pass on Node24: 13 tagged Node tests,
+  14/14 requirements, types/lint, 19 exported HTML pages, 1,020 checked local
+  links/assets, 106 exact canonical snapshots and a 401,870-byte search index.
+  Logs: /tmp/modeler-docs-pages-{root,project}-check.log.
+- Both separate exports pass software Chromium browser validation: real search
+  result navigation, desktop/mobile navigation, keyboard, themes, tutorial
+  images/source/font downloads; no page errors, missing assets, outside-mount
+  requests or external requests. Logs:
+  /tmp/modeler-docs-pages-{root,project}-browser.log.
+- Static mount HTTP test first failed missing bare-mount redirect, then passed
+  after redirect implementation. Project output validation caught unprefixed raw
+  MDX download links; named DocumentLink plus shared mapping fixes the cause.
+- Software screenshots initially stalled with GPU compositing. Static docs use
+  --disable-gpu in software mode; all screenshot/layout assertions remain enabled.
+  Desktop/mobile screenshots inspected; no layout changes were requested.
+- Existing tutorial provenance initially detected engine hash drift. All five
+  images were actually rendered again with native Chrome158/NVIDIA, same sources,
+  font and capture settings; steps04/05 PNGs changed, other PNGs identical. Exact
+  engine/browser/image hashes are recorded in public/tutorials/renders.json.
+  Log: /tmp/modeler-docs-pages-renders.log. Never bypass these integrity checks.
+- Independent runner_review approved the spec amendment and final conformance;
+  its additional deployment/tutorial-provenance checks pass 7/7.
+
+- Canonical library npm run check passes on Node24: 1,029 tests pass, 17 optional
+  skips; types/lint/spec/traceability and all builds pass. Log:
+  /tmp/modeler-docs-pages-engine-check.log. Tutorial provenance tests pass again
+  against this freshly rebuilt engine.
+
+## Owner activation and cautions
+
+Commit the remaining verified fixes/evidence and push matching library updates
+before docs. Set Settings → Pages → Source to GitHub Actions. A new push to main
+or manual main workflow run builds and publishes; rerunning an older workflow
+uses its original commit. README documents all local and repository settings.
+MODELER_REF defaults to main; pin a library revision matching committed render
+provenance for reproducible builds. Changing engine code may require intentional
+native image regeneration. Normal build and CI need no GPU.
+
+At resumption, inspect git rather than assuming a clean checkout: initial Pages
+work is committed as a8517f3; subsequent mounted-link fixes
+and verification records remain uncommitted. Canonical engine specs/ADRs are
+read-only docs inputs. Separate preexisting engine/playground changes remain.
+No open specification question or known deployment blocker.
+
+## Earlier site history
+
 # Documentation handover — 2026-11-29
 
 ## Objective and result

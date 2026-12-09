@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOC-0001
 title: Initial Modeler v2 Documentation Site
-status: Approved
+status: Verified
 owners: [core]
 created: 2026-11-29
 updated: 2026-12-09
@@ -214,3 +214,16 @@ are future additions.
 - 2026-12-09 — Proposed owner-requested GitHub CI/Pages preparation before implementation: DOC-R011..014 cover base-aware Next/Fumadocs static routing/assets/search, Node24/Ubuntu24 checked builds, main-only publication and setup docs. Local baseline detects tutorial render engine identity drift; refresh actual engine reference images under existing DOC-R009/010 rather than relaxing provenance checks. Canonical engine specs/ADRs remain read-only inputs.
 
 - 2026-12-09 — Pages amendment approved under ADR-0009 after independent spec review and authoring self-review. Base selection/validation, exact source snapshot semantics, guarded CI/artifact publication and root/project browser checks are observable; reject encoded traversal, verify real prefixed search navigation and separately build both mounts. No remote writes are performed by local preparation.
+
+
+- 2026-12-09 — Pages amendment Implemented then Verified after independent
+  runner_review conformance approval. Node24 root and /modeler-docs builds each
+  pass full checks (13 tests, 14/14 requirements, 19 HTML pages, 1,020 local
+  links/assets, 106 exact canonical snapshots) and software Chromium static-only
+  search/navigation/themes/mobile/tutorial-download checks. Project validation
+  exposed raw MDX anchors; shared DocumentLink mapping fixes prefixed downloads.
+  Mounted preview redirect preserves queries. Software screenshots use CPU
+  compositing with all assertions retained. Actual native rerendering of all five
+  tutorials refreshed engine provenance without weakening integrity checks.
+  Evidence and owner activation steps are recorded in HANDOVER.md; no remote
+  configuration, publication or push performed during local preparation.

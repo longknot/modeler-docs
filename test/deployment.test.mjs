@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -163,7 +163,6 @@ test("[DOC-R014] documents project/root setup, canonical revision and owner acti
     assert.ok(text.includes(expected), expected);
 });
 
-
 test("[DOC-R011] static preview preserves a mount, redirects its root and rejects escaped assets", async () => {
   const { staticServer } = await import("../scripts/static-server.mjs");
   const directory = await mkdtemp(join(tmpdir(), "modeler-docs-mount-"));
@@ -174,14 +173,22 @@ test("[DOC-R011] static preview preserves a mount, redirects its root and reject
     await mkdir(join(directory, "source"));
     await writeFile(join(directory, "source", "example.md"), "exact bytes");
     server = await staticServer({ root: directory, basePath: "/modeler-docs" });
-    const redirect = await fetch(`${server.url}?sample=x`, { redirect: "manual" });
+    const redirect = await fetch(`${server.url}?sample=x`, {
+      redirect: "manual",
+    });
     assert.equal(redirect.status, 308);
     assert.equal(redirect.headers.get("location"), "/modeler-docs/?sample=x");
     assert.equal(await (await fetch(`${server.url}/`)).text(), "docs home");
-    assert.equal(await (await fetch(`${server.url}/source/example.md`)).text(), "exact bytes");
+    assert.equal(
+      await (await fetch(`${server.url}/source/example.md`)).text(),
+      "exact bytes",
+    );
     const origin = new URL(server.url).origin;
     assert.equal((await fetch(`${origin}/source/example.md`)).status, 404);
-    assert.equal((await fetch(`${origin}/modeler-docs-other/source/example.md`)).status, 404);
+    assert.equal(
+      (await fetch(`${origin}/modeler-docs-other/source/example.md`)).status,
+      404,
+    );
   } finally {
     await server?.close();
     await rm(directory, { recursive: true, force: true });

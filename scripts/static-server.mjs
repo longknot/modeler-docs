@@ -35,10 +35,14 @@ export async function staticServer({
         res.end();
         return;
       }
-      let path = decodeURIComponent(
-        new URL(req.url ?? "/", "http://localhost").pathname,
-      );
+      const requestURL = new URL(req.url ?? "/", "http://localhost");
+      let path = decodeURIComponent(requestURL.pathname);
       if (mount) {
+        if (path === mount) {
+          res.writeHead(308, { Location: `${mount}/${requestURL.search}` });
+          res.end();
+          return;
+        }
         if (!path.startsWith(`${mount}/`)) {
           res.writeHead(404);
           res.end("Outside documentation mount");
