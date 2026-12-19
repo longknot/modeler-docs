@@ -4,8 +4,10 @@ A separate Fumadocs + Next.js documentation application. The site builds to plai
 static files, with local browser-side search and no application server, API key,
 remote font dependency or embedded live renderer.
 
-It includes a quickstart, language/profile/font/rendering/VS Code guides, an API
-overview, canonical-specification index and a five-part **orbital badge** tutorial.
+The quickstart opens the hosted playground. Guides cover reusable MDG rules,
+mechanisms, gallery scenes, ChatGPT, rendering, VS Code, npm integration and
+static GLB export. The site includes a quick reference, a canonical specification
+index and a five-part **orbital badge** tutorial.
 Every tutorial has complete downloadable `.mdg` source and an actual-engine reference
 image. The small supplied B/Q/space font is original synthetic fixture data.
 
@@ -121,6 +123,13 @@ in package.json/package-lock.json. It uses Next 16.4.6, Fumadocs 16.19.7, MDX 15
 local system fonts. Placeholder external GitHub links, remote fonts, AI/LLM routes
 and dynamic OG generation were removed. `.mdg` highlighting uses a local grammar.
 
+## Motion examples
+
+Edit the complete named MDG fences in `content/docs/motion/`. Preparation extracts
+them into the generated `public/motion/` folder for download. Use unique filenames
+and a matching `DocumentLink` with the download attribute. The checks compare
+the bytes, compile the examples and track the foot through a crank cycle.
+
 ## Tutorial source and images
 
 Chapter order/settings are in `lib/tutorials.json`. Downloads, PNGs, the tutorial
@@ -137,7 +146,8 @@ npm run tutorials:render
 This development-only command needs the built sibling engine and a usable browser
 GPU. It defaults to Windows Chrome/NVIDIA under WSL using the workspace's native
 harness. It captures four raster steps with documented host lights and one actual
-WebGPU path-traced scene. Source/font/image hashes, engine identity, backend, seed,
+WebGPU path-traced scene. It also captures the walking leg at each quarter turn.
+Source/font/image hashes, engine identity, backend, seed,
 time, samples and browser/adapter are recorded in `public/tutorials/renders.json`.
 The reference font reproduces outlines; pixel identity across GPUs is not promised.
 
@@ -164,9 +174,8 @@ launch Chrome itself.
 
 There are no embedded live 3D examples, complete generated API reference, accounts,
 telemetry or cloud services. Ray tracing is a documented engine/webapp feature;
-the initial VS Code extension remains raster-only. Guides do not imply published
-npm or Marketplace releases. Future work can add more projects, troubleshooting
-recipes and opt-in interactive examples without changing canonical engine specs.
+the initial VS Code extension remains raster-only. The integration guide targets the verified
+`@longknot/modeler@0.2.2` package. Examples use the sibling engine in CI.
 
 See `spec/0001-documentation-site.md`, `spec/TRACEABILITY.md` and `HANDOVER.md` for
 requirements and actual verification evidence.

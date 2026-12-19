@@ -19,7 +19,7 @@ raster mode. The `marker` parameter still controls only the center sphere.
 ## Define the round section
 
 `ROUND` emits sixteen profile vertices. Each repeated `rz 22.5` rotates to the
-next point. The command-local `ry 90 z .16` places the point on a circle of radius
+next point. The command-local `x .16 ry 90` places the point on a circle of radius
 `.16` and orients its normal outward. `CLOSE` connects the last section point to
 the first.
 

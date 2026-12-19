@@ -43,3 +43,19 @@ await writeFile(
 console.log(
   `Prepared ${documents.filter((d) => d.kind === "spec").length} specs and ${documents.filter((d) => d.kind === "adr").length} ADRs from canonical modeler-v2.`,
 );
+// Publish the exact programs readers see, without a second copy to maintain.
+const motion = "content/docs/motion";
+const seen = new Set();
+await rm("public/motion", { recursive: true, force: true });
+await mkdir("public/motion", { recursive: true });
+for (const file of await readdir(motion)) {
+  if (!file.endsWith(".mdx")) continue;
+  const guide = await readFile(join(motion, file), "utf8");
+  for (const [, name, source] of guide.matchAll(
+    /```mdg title="([\w-]+\.mdg)"\n([\s\S]*?)```/g,
+  )) {
+    if (seen.has(name)) throw Error(`Duplicate motion download ${name}`);
+    seen.add(name);
+    await writeFile(join("public/motion", name), source);
+  }
+}

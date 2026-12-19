@@ -1,9 +1,9 @@
 {
   "engine": {
-    "version": "0.1.0",
-    "sha256": "24fbc2869f85ae565d405cd3359867efc6a80d169a58349d4b24dbd5869220c7"
+    "version": "0.2.2",
+    "sha256": "f8d5208a80782437d99e40f15b0bab1b20a26a06ff6693e3519a1363759c1a72"
   },
-  "browser": "158.0.8127.108",
+  "browser": "159.0.8154.59",
   "adapter": {
     "vendor": "nvidia",
     "architecture": "pascal",
@@ -60,7 +60,7 @@
     {
       "file": "02-profile.mdg",
       "image": "02-profile.png",
-      "sourceSha256": "d72b0f43b2fd11a53aabe31f5f77efc8bfa0372fbcf776a6360fe2e062cb2eac",
+      "sourceSha256": "98bcf160d6255effaac9548980a36f53437fec9bd90093e262f549001e0c1c6f",
       "imageSha256": "f9954239d68156c940e89944cd09bf252e4211f603b454cb7b6a0f91fa0f6f30",
       "width": 768,
       "height": 768,
@@ -101,7 +101,7 @@
     {
       "file": "03-font.mdg",
       "image": "03-font.png",
-      "sourceSha256": "fc5d4586ce5f9002423e2c71d4d8ff3c1e0903e30014be4505298173660253c2",
+      "sourceSha256": "e30cf04299a0bcf372265c8a1c886795e4ab551fa734b3979ed07151dc08a1a2",
       "imageSha256": "7dcc7e50228af9b19caf1fb006f516ad633f7be158033d05b71735ef80ae5a77",
       "width": 768,
       "height": 768,
@@ -142,8 +142,8 @@
     {
       "file": "04-animation.mdg",
       "image": "04-animation.png",
-      "sourceSha256": "9e65b9e18183417aab211ef2ce3f54db614c6ea1295944f2bb7e8ecc78b16697",
-      "imageSha256": "e01af52b9da6625939f169cf23708722ac833db9bd116d9faa1d6d674a49afd7",
+      "sourceSha256": "60d94f664dc6815cff5b336575de8c489c70db8db98082ff9a50a39fde93a43f",
+      "imageSha256": "b6237ad9b0a2b30258f4e32b99737575ba56887aff6f07ff13f419cc11f5b92c",
       "width": 768,
       "height": 768,
       "backend": "webgl2",
@@ -183,8 +183,8 @@
     {
       "file": "05-render-export.mdg",
       "image": "05-render-export.png",
-      "sourceSha256": "36a1ad760f038792c54c3f3a8daee0b3502be7899ef20363288b0644efb63e45",
-      "imageSha256": "c6e4a59dd3e9255718557b21d0b9f884a2ba3fe603923eb9b080528592f8653d",
+      "sourceSha256": "49bd9393fe7cd0b24e364a07659ede8d942038f4c81bf0fa7887be46be78ab44",
+      "imageSha256": "300cefbec74c9a5dd0b97914217f311f7c7fd7a3563b68e7065e509052b26a29",
       "width": 768,
       "height": 768,
       "backend": "path-traced",
@@ -214,6 +214,72 @@
         "photonMapping": {
           "mode": "off"
         }
+      }
+    }
+  ],
+  "leg": [
+    {
+      "file": "walking-leg.mdg",
+      "image": "leg-0.png",
+      "sourceSha256": "e204c0d73e86576e9a0f065ba754d5ae76af9f1354e51e5e3f62b0ba5bf10827",
+      "imageSha256": "4c8f7d7ccb02f03f757d55d079148b3277ccf7e15ebd59bf97d2991e02f6d473",
+      "width": 768,
+      "height": 768,
+      "backend": "webgl2",
+      "time": 0,
+      "seed": 0,
+      "samples": 1,
+      "options": {
+        "shader": "engine built-in GLSL",
+        "hostPreviewLights": null
+      }
+    },
+    {
+      "file": "walking-leg.mdg",
+      "image": "leg-1.png",
+      "sourceSha256": "e204c0d73e86576e9a0f065ba754d5ae76af9f1354e51e5e3f62b0ba5bf10827",
+      "imageSha256": "c7a3f29b93a5f1fe50f1042cbb264288abded9fea98dceb44835711a6f9447e0",
+      "width": 768,
+      "height": 768,
+      "backend": "webgl2",
+      "time": 0.5,
+      "seed": 0,
+      "samples": 1,
+      "options": {
+        "shader": "engine built-in GLSL",
+        "hostPreviewLights": null
+      }
+    },
+    {
+      "file": "walking-leg.mdg",
+      "image": "leg-2.png",
+      "sourceSha256": "e204c0d73e86576e9a0f065ba754d5ae76af9f1354e51e5e3f62b0ba5bf10827",
+      "imageSha256": "a1013536c1c67a72d18a63dcfce9d816f51b16475b22aaff77f439483eacdb94",
+      "width": 768,
+      "height": 768,
+      "backend": "webgl2",
+      "time": 1,
+      "seed": 0,
+      "samples": 1,
+      "options": {
+        "shader": "engine built-in GLSL",
+        "hostPreviewLights": null
+      }
+    },
+    {
+      "file": "walking-leg.mdg",
+      "image": "leg-3.png",
+      "sourceSha256": "e204c0d73e86576e9a0f065ba754d5ae76af9f1354e51e5e3f62b0ba5bf10827",
+      "imageSha256": "12f002a860ae2d5676227ae6a7d17a03bdc320d636424f29c3264b849b9a1774",
+      "width": 768,
+      "height": 768,
+      "backend": "webgl2",
+      "time": 1.5,
+      "seed": 0,
+      "samples": 1,
+      "options": {
+        "shader": "engine built-in GLSL",
+        "hostPreviewLights": null
       }
     }
   ]

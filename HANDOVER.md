@@ -1,4 +1,35 @@
-# Documentation handover — 2026-12-09
+# Documentation handover — 2026-12-19
+
+## Modeler 0.2.2 guides
+
+The hosted playground is the starting point. Nine new pages cover motion,
+the walking leg from Kustvind, retention, reusable patterns, Hidden Tide Pool,
+ChatGPT, GLB and MDG notation. The API guide uses the five package paths from
+the engine manifest. The registry confirmed @longknot/modeler@0.2.2. The
+reviewed docs amendment covers DOC-R004, DOC-R015 and DOC-R016.
+
+Build preparation extracts six motion downloads from MDX. Keep the matching
+source fences and download links together. The corrected badge cross-section
+uses x .16 ry 90 so the animated assembly compiles under strict retention.
+All five badge reference images and four quarter-turn pictures were captured
+with the 0.2.2 engine at a536e67 using Chrome 159 on NVIDIA Pascal. Rerun
+npm run tutorials:render after changes to the illustrated programs or engine.
+
+Node 24.24.0 verification passed at both / and /modeler-docs with npm run check
+and MODELER_BROWSER=swiftshader npm run test:browser. Both builds passed 16
+tests, 16/16 requirements, 28 HTML pages, 1,746 local links/assets and 118
+canonical snapshots. Browser checks include search for Kustvind, mobile and
+desktop navigation, image decoding and download bytes. Logs are in
+/tmp/updated-docs-{root,pages,capture}.log. The unchanged sibling engine passed
+npm run check with 1,141 tests passing and 18 skipped. An additional smoke test
+compiled the standalone UMD example in Chromium and imported the documented
+half-second GLB into Blender 4.0.2 with 4,148 faces.
+
+The final out/ is the root export. The Pages workflow builds its selected base
+separately. Local edits only. No commit, deployment, remote setting change or
+push. External gallery links depend on the playground shipping those samples.
+
+## Earlier handover — 2026-12-09
 
 ## Shared external navigation — 2026-12-09
 

@@ -1,0 +1,76 @@
+---
+title: MDG quick reference
+description: Look up the punctuation, declarations, transforms, geometry commands and animation operators used in Modeler examples.
+---
+
+This is a reading guide to common notation. Each fragment belongs inside a
+program. For complete programs start with [your first model](/docs/quickstart).
+
+## Declaration or invocation?
+
+| Form | Meaning |
+| --- | --- |
+| `startshape MAIN` | Begin with the rule named MAIN. |
+| `rule BEAD { … }` | Define a reusable part. |
+| `BEAD {x 2}` | Call the part two units along the local X axis. |
+| `param float Width = .4 [.1, 1]` | Declare a number, default and permitted range. |
+| `$Width` | Read the bound value. |
+| `preset Small { Width=.2 }` | Give a set of overrides a name. |
+| `minsize .01` | Set a scale cutoff for small calls. |
+| `maxiter 20000` | Set an evaluation budget. |
+| `// note` | Comment to the end of the line. |
+
+## Frame transforms
+
+A frame carries a position, orientation, uniform scale, color and weights.
+Order matters. `rz 90 x 1` moves along the rotated X axis. `x 1 rz 90`
+moves first, then changes orientation.
+
+| Form | Effect |
+| --- | --- |
+| `x`, `y`, `z` | Translate in the current local axes. |
+| `rx`, `ry`, `rz` | Rotate about a local axis, in degrees by default. |
+| `s` | Multiply the uniform scale. |
+| `R`, `G`, `B`, `A` | Add to the color and alpha channels. |
+| `H`, `L` | Adjust hue in turns and lightness. |
+| `u`, `v` | Generic weights. Native color uses H and L. |
+
+## Draw and repeat
+
+| Form | Effect |
+| --- | --- |
+| `BALL {s .3}` | Emit a sphere in a scaled frame. |
+| `MOVETO {}` | Start a new path at the current frame. |
+| `LINETO(ROUND) {z 2}` | Sweep a named section to the next frame. |
+| `linerule ROUND` | Set a default section. |
+| `VERTEX` | Supply a triangle vertex, or a section point inside a profile. |
+| `CLOSE`, `CAP` | Close a section loop and request end faces. |
+| `CONTOUR { … }` | Separate loops in a compound profile. |
+| `GLYPHS("local-font", "B")` | Use a bound font's outlines in a profile. |
+| `4*{rz 90} PART {}` | Turn before each call. Four calls in total. |
+| `4*[rz 90] PART {}` | Include the initial pose as well. Five calls in total. |
+| `/4*[rz 360] FRAME {}` | Divide a full turn into four steps and include the start. |
+
+## Animation
+
+| Form | Effect |
+| --- | --- |
+| `duration 4` | Set the playback length in seconds. |
+| `fps 24` | Set a sampling rate. A rule can specify its own rate. |
+| `FRAME {x 1}` | Advance the frame and store the result as a pose. |
+| `rule PATH spline { … }` | Use independently timed keys such as `FRAME(0) {}`. |
+| `: PATH` | Attach at playback time or match the current iteration index. |
+| `* PATH` | Visit each stored pose in order. |
+| `: ~PATH` | Invert a pose at the same time or index. |
+| `: rotation(PATH)` | Select orientation. Also `position`, `scale`, `color` and `weight`. |
+| `: connect(GUIDE)` | Project the preceding driver onto the closest guide point. |
+| `: connect(GUIDE, 2)` | Find the first guide point two units from the driver. |
+| `dynamic` | Allow geometry in this construction to rebuild. |
+| `camerarule EYE`, `cameratarget AIM` | Supply view and target tracks. |
+| `lightrule SUN` | Evaluate a rule containing `LIGHT` commands. |
+
+For examples see [reusable patterns](/docs/guides/patterns) and
+[motion](/docs/motion/tracks). For complete syntax see
+[grammar](/source/spec/0010-language-grammar.md),
+[parameters](/source/spec/0025-parameters-and-modules.md) and
+[animation](/source/spec/0070-animation.md).

@@ -4,7 +4,7 @@ title: Initial Modeler v2 Documentation Site
 status: Verified
 owners: [core]
 created: 2026-11-29
-updated: 2026-12-09
+updated: 2026-12-19
 ---
 
 # Initial Modeler v2 Documentation Site
@@ -54,10 +54,13 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   language overview, line/compound profiles, local fonts, VS Code usage, renderer
   capabilities, public API overview and canonical specification reference.
   Content MUST distinguish the engine, webapp and VS Code extension. It MUST NOT
-  claim npm publication, Marketplace publication, extension ray tracing/module
+  assert unverified package or marketplace availability, extension ray tracing/module
   resolution, complex font shaping or unimplemented capabilities. Old profile
   syntax compatibility MUST be explained. Path tracing/photon/glossiness status
   MUST match their current Verified specs.
+  The quickstart MUST include the hosted playground and current sibling setup.
+  The API guide MUST use the canonical package name and list its public package.json export paths.
+  Installation instructions may target a version confirmed in the npm registry.
 - **DOC-R005** (MUST) Every fenced mdg example MUST be a complete, deterministic
   v2 program and pass actual parse/lower/evaluate/geometry checks with a fixed
   seed; glyph examples use a supplied synthetic local font fixture in tests.
@@ -104,6 +107,15 @@ Authoring requires the sibling engine checkout; published out/ is independent.
 - **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is /modeler-docs; DOCS_BASE_PATH repository variable / selects root/custom-domain hosting. MODELER_REF selects a matching canonical revision, default main. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
 - **DOC-R013** (MUST) A separate Pages deployment job MUST depend on successful validation and publish only main push/manual runs, using github-pages environment and pages:write/id-token:write permissions confined to that job. PR and non-main manual runs MUST NOT deploy. Actions MUST use Node24-based versions, including the Pages artifact uploader's underlying JavaScript action.
 - **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, MODELER_REF pinning and render-provenance compatibility, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
+- **DOC-R015** (MUST) A motion guide series MUST teach timed and indexed sampling,
+  splines, inverse poses, component selection, projection and fixed-length connections.
+  It MUST include runnable MDG examples of projection and a walking leg with
+  reachable joints at the start, quarter turns and end of a full crank revolution.
+- **DOC-R016** (MUST) The guides MUST explain rigid and dynamic geometry, a
+  parameterized ChatGPT authoring workflow, composition in Kustvind and Hidden Tide
+  Pool with direct playground links, and static GLB export from a headless compile
+  and a live view. Readers MUST be able to follow the local examples without
+  fetching the gallery, connecting to ChatGPT or loading remote scripts.
 
 ## Grammar and Interface
 
@@ -151,6 +163,18 @@ Then geometry is produced deterministically
 Given a canonical spec marked Verified
 When docs preparation runs
 Then its displayed metadata and downloadable Markdown match the original
+
+Given a reader starting with no local checkout
+When they open the quickstart and integration guide
+Then they can find the playground and package imports matching the engine manifest
+
+Given the walking leg program
+When the engine samples each quarter of the stated period including both ends
+Then every pose compiles and produces nonempty finite geometry and the distinct foot marker changes position
+
+Given the practical guides in the static export
+When the reader looks up a gallery model or static export
+Then local explanations identify the motion rules and the geometry snapshot APIs
 ```
 
 ## Test Plan
@@ -171,6 +195,8 @@ Then its displayed metadata and downloadable Markdown match the original
 | DOC-R012 | test/deployment.test.mjs parsed CI triggers/checkouts/Node/runner/install/check/browser/artifact/ref settings; local reproduction of both builds |
 | DOC-R013 | test/deployment.test.mjs deployment event/ref matrix, dependency, permissions/environment and action-version assertions |
 | DOC-R014 | test/deployment.test.mjs setup/documentation evidence; README and HANDOVER verification |
+| DOC-R015 | test/examples.test.mjs motion sampling and deterministic MDG checks, test/content.test.mjs motion topics |
+| DOC-R016 | test/content.test.mjs practical guides and links, test/examples.test.mjs API examples |
 
 ## Parity Notes
 
@@ -184,6 +210,10 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-19 — Proposed DOC-R004 update and DOC-R015–016 for the current
+  playground, package, motion and integration guides. Keep publication statements
+  evidence-based and preserve local example, image and static export checks.
 
 - 2026-11-29 — Drafted initial scope following owner request to create the site.
 
@@ -244,3 +274,15 @@ are future additions.
   desktop home/docs layouts and both mobile menus. Existing browser assertions,
   including no unsolicited external requests, remain passing. Evidence in
   HANDOVER.md; no publication or push.
+
+- 2026-12-19 — Amendment Approved under ADR-0009 after independent docs_review
+  approval and authoring self-review. Clarified package export paths and tracking
+  the foot independently of the crank. The npm registry confirms 0.2.2. Checks
+  use the local engine and preserve static operation and artifact provenance.
+
+- 2026-12-19 — Implemented and Verified after independent conformance review.
+  Node 24 root and project checks pass all 16 tests and 16/16 requirements.
+  Static Chromium verifies both mounts, Kustvind search, desktop/mobile layouts,
+  downloads and walking-leg images. Native capture refreshed the badge and added
+  four leg poses. Corrected the rigid badge section and checked the standalone
+  HTML script and GLB examples against public declarations. See HANDOVER.md.

@@ -1,0 +1,68 @@
+---
+title: Model with ChatGPT
+description: Ask for an editable MDG program, refine it with parameters and bring the result into the playground.
+---
+
+Start with one change you want to make after the first preview. If the
+Modeler plugin is available in your ChatGPT session, select it. You can also
+work directly with MDG in the [playground](https://modeler.longknot.com/).
+
+## Ask for a model you can edit
+
+> Make a wind wheel with eight spokes and a stationary hub. Use one reusable
+> spoke rule and a parameter for the wheel radius. Make one turn take four
+> seconds. Give me the complete .mdg source and an interactive preview.
+> Use only geometry defined in this file.
+
+A good first check is to change the radius. If the tips move but the spokes
+no longer reach them, ask for a shared local frame for the wheel. Here is a
+small version you can run without a chat session.
+
+```mdg title="wheel.mdg"
+param float Radius = 1 [.5, 1.5]
+startshape SCENE
+duration 4
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y 0 z 5 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule TURN fps 24 { /96*[rz 360] FRAME {} }
+rule SCENE {
+  BALL {s .15 R .8 G .8 B .85}
+  WHEEL {s $Radius}
+}
+rule WHEEL : TURN {
+  8*{rz 45} SPOKE {}
+  BALL {x 1 z .08 s .07 R 1 G .55}
+}
+rule SPOKE {
+  R .15 G .7 B .85
+  MOVETO {ry 90}
+  LINETO(ROUND) {z 1}
+}
+rule ROUND { 8*{rz 45} VERTEX {x .025 ry 90} CLOSE CAP }
+```
+
+The gold tip makes the speed easy to check on a symmetric wheel. Pause at
+one second. It should have moved a quarter turn. The hub belongs to `SCENE`,
+so changing `Radius` affects only the wheel.
+
+## Refine one property at a time
+
+- **Shape** — “Give each spoke a tapered tip. Keep the hub and motion unchanged.”
+- **Motion** — “Add a cabin at the gold tip. Keep it upright with an inverse track.”
+- **Structure** — “Find repeated sections, give them names and reuse them. Keep
+  one rule for the spoke profile and one for the path.”
+- **Debugging** — “Here is my current source and the first diagnostic. Explain
+  which rule causes it and give me the smallest working correction.”
+
+## Keep the source
+
+Ask for a downloadable `.mdg` even when the viewer is embedded. Open the file
+in the playground or paste it into **Editor** and compile. If the model refers
+to fonts or meshes, bind them by name in **Assets** and use **Save scene** to
+keep the resources together. A screenshot or a [static GLB](/docs/guides/glb)
+cannot restore the original parameters or rules.
+
+For an example of a larger assembly, see [the walking leg](/docs/motion/walking-leg)
+and the [plugin repository](https://github.com/longknot/modeler-plugin).

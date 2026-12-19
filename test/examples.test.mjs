@@ -35,6 +35,7 @@ test("[DOC-R005] every mdg fence compiles deterministically with the actual engi
       const backend = {
         resize() {},
         upload() {},
+        uploadParts() {},
         render() {},
         isAvailable: () => false,
         capturePixels: async () => new Uint8Array(),
@@ -62,21 +63,36 @@ test("[DOC-R005] every mdg fence compiles deterministically with the actual engi
     }
   assert.ok(count >= 6, `Expected at least6complete examples, got${count}`);
 });
-test("[DOC-R005] TypeScript API examples match the current public declarations", async () => {
+test("[DOC-R005] [DOC-R016] TypeScript and standalone API examples match the current public declarations", async () => {
   const directory = "generated/type-examples";
   await mkdir(directory, { recursive: true });
-  let index = 0;
   const files = [];
+  const snippets = new Map();
   try {
-    for (const { text } of await pages("content/docs"))
-      for (const match of text.matchAll(
-        /```(?:ts|typescript)[^\n]*\n([\s\S]*?)```/g,
+    for (const { text } of await pages("content/docs")) {
+      for (const [, language, header, body] of text.matchAll(
+        /```(typescript|ts|html)\b([^\n]*)\n([\s\S]*?)```/g,
       )) {
-        const path = resolve(directory, `${index++}.ts`);
-        await writeFile(path, match[1]);
+        const name = header.match(/title="([^"]+)"/)?.[1];
+        const script =
+          language === "html"
+            ? body.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+            : body;
+        assert.ok(script, name);
+        const path = resolve(directory, `${files.length}.ts`);
+        const prefix =
+          language === "html"
+            ? 'import * as Modeler from "@longknot/modeler";\n'
+            : "";
+        await writeFile(path, prefix + script);
         files.push(path);
+        if (name) snippets.set(name, script);
       }
-    assert.ok(files.length >= 2);
+    }
+    assert.ok(files.length >= 5);
+    assert.match(snippets.get("export.mjs"), /compileGeometry\(/);
+    assert.match(snippets.get("save-pose.ts"), /view\.getGeometry\(\)/);
+    assert.match(snippets.get("index.html"), /Modeler\.createModeler\(/);
     const options = {
       noEmit: true,
       strict: true,
@@ -85,10 +101,15 @@ test("[DOC-R005] TypeScript API examples match the current public declarations",
       module: "ESNext",
       moduleResolution: "Bundler",
       lib: ["ES2022", "DOM"],
+      types: ["node"],
       paths: {
-        "modeler-v2": [resolve(root, "dist/types/index.d.ts")],
-        "modeler-v2/fonts": [resolve(root, "dist/types/fonts/index.d.ts")],
-        "modeler-v2/render": [resolve(root, "dist/types/render/index.d.ts")],
+        "@longknot/modeler": [resolve(root, "dist/types/index.d.ts")],
+        "@longknot/modeler/fonts": [
+          resolve(root, "dist/types/fonts/index.d.ts"),
+        ],
+        "@longknot/modeler/render": [
+          resolve(root, "dist/types/render/index.d.ts"),
+        ],
       },
     };
     await writeFile(
@@ -146,4 +167,45 @@ test("[DOC-R005] [DOC-R010] downloadable tutorial programs compile and seek dete
       view.dispose();
     }
   }
+});
+test("[DOC-R005] [DOC-R015] motion downloads match the guide and the walking foot moves through a full revolution", async () => {
+  const { compileGeometry } = await import(
+    pathToFileURL(resolve(root, "dist/modeler.es.js")).href
+  );
+  const files = new Map();
+  for (const { text } of await pages("content/docs/motion")) {
+    for (const [, name, source] of text.matchAll(
+      /```mdg title="([\w-]+\.mdg)"\n([\s\S]*?)```/g,
+    )) {
+      assert.ok(text.includes(`href="/motion/${name}" download`));
+      assert.equal(await readFile(`public/motion/${name}`, "utf8"), source);
+      files.set(name, source);
+    }
+  }
+  assert.ok(files.has("projection.mdg"));
+  const leg = files.get("walking-leg.mdg");
+  assert.ok(leg);
+  const steps = [];
+  for (const time of [0, 0.5, 1, 1.5, 2]) {
+    const result = compileGeometry(leg, { time });
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    const { positions, colors } = result.geometry;
+    assert.ok(positions.length && positions.every(Number.isFinite));
+    // Only the foot has a magenta marker. Use its centroid, independent of the crank.
+    let x = 0,
+      y = 0,
+      count = 0;
+    for (let i = 0; i < colors.length; i += 4) {
+      if (colors[i] === 1 && colors[i + 1] === 0 && colors[i + 2] === 1) {
+        x += positions[i];
+        y += positions[i + 1];
+        count++;
+      }
+    }
+    assert.ok(count > 0);
+    steps.push([x / count, y / count]);
+  }
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  assert.ok(distance(steps[0], steps[4]) < 0.001, JSON.stringify(steps));
+  assert.ok(distance(steps[0], steps[2]) > 0.05, JSON.stringify(steps));
 });

@@ -1,0 +1,75 @@
+---
+title: Keep moving parts fast
+description: Choose rigid or dynamic construction, split a hinged assembly and diagnose slow playback or retention errors.
+---
+
+Think of a pair of scissors. Each blade keeps its shape while the angle
+between them changes. Build each blade once and give each its own rotating
+rule. They can share a pivot without sharing triangles.
+
+## Decide what changes
+
+| Change during playback | How to model it |
+| --- | --- |
+| A rigid part moves, rotates or scales uniformly with a valid positive scale | Keep the default rigid mode. Attach a pose to its owning rule. |
+| A wheel turns while its vehicle moves | Nest the wheel under the vehicle. Keep each mesh in its own local frame. |
+| A fixed taper, twist or bevel moves with its parent | Build it in the parent frame once. |
+| A ribbon changes shape, or vertex colors vary over time | Mark the consuming construction `dynamic`. |
+| Only the camera or lights move | Put the track on the camera or lights. Leave the geometry alone. |
+
+## Restrict rebuilding to the part that needs it
+
+The housing below stays fixed. The lamp changes its vertex color. Only
+the rule that emits the lamp needs permission to rebuild.
+
+```mdg title="signal.mdg"
+startshape SIGNAL
+duration 2
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y 0 z 3 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule PALETTE spline {
+  FRAME(0) {R 1 G .2}
+  FRAME(1) {G 1 B .3}
+  FRAME(2) {R 1 G .2}
+}
+rule SIGNAL {
+  BALL {s .6 R .15 G .2 B .28}
+  LAMP {z .48}
+}
+rule LAMP : color(PALETTE) dynamic { BALL {s .34} }
+```
+
+<DocumentLink href="/motion/signal.mdg" download>Download the signal</DocumentLink>
+
+Use WebGL2 or WebGPU raster for this example. The mode applies to the
+construction and its descendants. Marking a track or a profile helper alone
+will not change how its consumer builds the mesh. Keep independent bars in
+separate `MOVETO` and `LINETO` paths. One continuous sweep across independent
+motion roots cannot be retained as a single rigid part.
+
+## Find the expensive step
+
+1. **Slow first compile.** Reduce repetition or profile sides temporarily.
+   Double the section resolution and each path segment needs roughly twice
+   as many side triangles.
+2. **Slow only while playing.** Pause, orbit, then seek several times. If orbit
+   feels smooth, inspect changing geometry and the scope of `dynamic` first.
+   Check the [walking leg](/docs/motion/walking-leg) for separate moving bars.
+3. **Slow even while paused.** Compare at a smaller viewport in raster mode.
+   Check triangle counts and, for ray tracing, resolution and sample count.
+
+## Read the diagnostic
+
+- `ANIM-E003` identifies a varying profile dependency. Inspect the sweep that consumes it.
+- `ANIM-E005` means the engine cannot prove safe retention. Check shared paths,
+  scale crossing zero, unsupported changing inputs and the backend's bone limit.
+  Split independent constructions before making an entire model dynamic.
+- `ANIM-E006` means the backend cannot submit mixed parts. Try a built-in raster
+  backend. Custom renderers need `uploadParts` for this case.
+
+`rigidchecks relaxed` is the default for sweep face conditioning. Use
+`rigidchecks strict` to investigate thin faces near a pole. Both modes
+enforce the retention boundary. See [retained geometry](/source/spec/0820-strict-retained-geometry.md)
+and [rule modes](/source/spec/0550-rule-animation-modes.md).

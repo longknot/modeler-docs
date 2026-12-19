@@ -4,6 +4,17 @@ import { basePath, withBasePath } from "../lib/base-path.mjs";
 import { staticServer } from "../scripts/static-server.mjs";
 import { launchTestBrowser, withCleanup } from "./browser-session.mjs";
 
+const practicalRoutes = [
+  "/docs/motion/tracks/",
+  "/docs/motion/connections/",
+  "/docs/motion/walking-leg/",
+  "/docs/motion/performance/",
+  "/docs/guides/tide-pool/",
+  "/docs/guides/chatgpt/",
+  "/docs/guides/patterns/",
+  "/docs/guides/glb/",
+  "/docs/reference/mdg/",
+];
 const server = await staticServer();
 let session;
 async function assertProjectLinks(page) {
@@ -67,6 +78,7 @@ await withCleanup(
       .getByRole("heading", { name: "Your first model", exact: true })
       .waitFor();
     for (const route of [
+      ...practicalRoutes,
       "/docs/guides/language/",
       "/docs/guides/profiles/",
       "/docs/guides/fonts/",
@@ -156,9 +168,10 @@ await withCleanup(
     await page.waitForFunction(
       () => !document.documentElement.classList.contains("dark"),
     );
-    for (const [query, destination] of [
-      ["GLYPHS", "/docs/guides/fonts"],
-      ["VS Code", "/docs/guides/vscode"],
+    for (const [query, destination, name] of [
+      ["GLYPHS", "/docs/guides/fonts", /Local font outlines/],
+      ["VS Code", "/docs/guides/vscode", /Work in VS Code/],
+      ["Kustvind", "/docs/motion/walking-leg", /Build a walking leg/],
     ]) {
       await page.keyboard.press("Control+k");
       const search = page.getByRole("combobox", {
@@ -169,9 +182,7 @@ await withCleanup(
       await search.fill(query);
       const result = page
         .getByRole("option", {
-          name: destination.includes("fonts")
-            ? /Local font outlines/
-            : /Work in VS Code/,
+          name,
         })
         .first();
       await result.waitFor();
@@ -222,13 +233,46 @@ await withCleanup(
       path: "/tmp/modeler-docs-fonts-mobile.png",
       fullPage: true,
     });
+    for (const route of practicalRoutes) {
+      await page.goto(server.url + route);
+      if (route === "/docs/motion/walking-leg/") {
+        const cycle = page.locator(".walking-cycle img");
+        assert.equal(await cycle.count(), 4);
+        for (const image of await cycle.all()) {
+          await image.scrollIntoViewIfNeeded();
+          await image.evaluate((img) => img.decode());
+          assert.equal(await image.evaluate((img) => img.naturalWidth), 768);
+        }
+      }
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 1,
+        ),
+        false,
+        `${route} mobile overflow`,
+      );
+      for (const download of await page
+        .locator('a[download][href$=".mdg"]')
+        .all()) {
+        const href = await download.getAttribute("href");
+        assert.ok(href.startsWith(withBasePath("/motion/")));
+        const response = await context.request.get(
+          new URL(href, server.url).href,
+        );
+        assert.equal(response.status(), 200);
+        assert.deepEqual(
+          await response.body(),
+          await readFile(`public${href.slice(basePath.length)}`),
+        );
+      }
+    }
     assert.deepEqual(errors, []);
     assert.deepEqual(badResponses, []);
     assert.deepEqual(external, []);
     assert.deepEqual(outsideMount, []);
     await context.close();
     console.log(
-      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R007] [DOC-R008] [DOC-R010] static-only routes, search(GLYPHS/VS Code), keyboard, light/dark and390/1440px navigation; no page errors, missing assets or external requests.",
+      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R007] [DOC-R008] [DOC-R010] static-only routes, search(GLYPHS/VS Code/Kustvind), keyboard, light/dark and390/1440px navigation; no page errors, missing assets or external requests.",
     );
   },
   async () =>

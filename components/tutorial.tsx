@@ -69,3 +69,21 @@ export function TutorialNav({ current }: { current: string }) {
     </nav>
   );
 }
+
+export function WalkingCycle() {
+  return (
+    <div className="walking-cycle">
+      {[0, 0.5, 1, 1.5].map((time, index) => (
+        <figure key={time}>
+          <Image
+            src={withBasePath(`/tutorials/leg-${index}.png`)}
+            alt={`Kustvind leg with the crank pointing ${["right", "up", "left", "down"][index]}`}
+            width={768}
+            height={768}
+          />
+          <figcaption>{time.toFixed(1)} s</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,132 @@
+---
+title: Build a walking leg
+description: Reconstruct one Jansen linkage from Kustvind using short circular guides, shared pivots and rigid bars.
+---
+
+import { WalkingCycle } from '@/components/tutorial';
+
+[Open Kustvind in the playground](https://modeler.longknot.com/?sample=mechanical/kustvind.mdg).
+Choose **Parameters**, select **Linkage**, and seek to **10 seconds** for a
+side view. Watch the feet. Each crank pin goes round in a circle, yet each
+foot spends part of its turn traveling almost horizontally.
+
+Here is one leg in isolation. Its fixed pivot is the origin. A second pivot
+at (0.38, 0.078) carries a crank with a 0.15 throw. The magenta foot lets
+you compare four poses without the rest of the walker.
+
+<WalkingCycle />
+
+Compare the first two pictures. The foot travels about 0.36 units to the right
+while rising just 0.014. Halfway through the cycle, it lifts clear of the
+ground for the return stroke.
+
+## 1. Find the two rocker joints
+
+Draw an arc of radius 0.415 around the origin. The upper joint must lie on
+that arc and stay 0.5 from the moving pin. `UP` solves this with one
+`connect`. The lower joint `DOWN` uses the same pin with different lengths.
+
+| Joint | Guide centered at the fixed pivot | Distance to the pin |
+| --- | --- | --- |
+| Upper | `CROWN`, radius 0.415 | 0.5 |
+| Lower | `HEEL`, radius 0.393 | 0.619 |
+
+A full circle can admit two answers. The starting angle and sweep of each
+arc pick the desired assembly. The guide rotates its local X axis as it
+travels. That gives the rocker its orientation at the same time as its joint.
+
+## 2. Close the lower linkage
+
+The upper rocker carries a second corner, `OUT`. Express it relative to
+the lower joint by subtracting `position(DOWN)`. Now `GAP` is the position
+of that corner as seen from the lower joint. Solve on the `ANKLE` arc with
+a 0.394 brace. The shin and foot can rotate together around `DOWN`.
+
+## 3. Draw the mechanism
+
+```mdg title="walking-leg.mdg"
+startshape LEG
+duration 2
+fps 36
+maxiter 60000
+camerarule EYE
+cameratarget AIM
+lightrule SUN
+rule EYE { FRAME {y -.2 z 2.4} }
+rule AIM { FRAME {y -.2} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+
+rule KEY { FRAME {} }
+rule TURN { /72*[rz 360] KEY {} }
+rule PIN * TURN { FRAME {x .15} }
+rule DRIVE { PIN {x .38 y .078} }
+
+rule CROWN { rz 130 /160*[rz -80] KEY {x .415} }
+rule HEEL { rz -160 /220*[rz 110] KEY {x .393} }
+rule SHORT { rz -75 /140*[rz 70] KEY {x .5} }
+rule LONG { rz 80 /140*[rz -70] KEY {x .619} }
+rule ANKLE { rz 225 /180*[rz -90] KEY {x .367} }
+rule TIE { rz -150 /220*[rz 110] KEY {x .394} }
+
+rule UP * DRIVE : connect(CROWN, .5) { FRAME {} }
+rule DOWN * DRIVE : connect(HEEL, .619) { FRAME {} }
+rule TOP * DRIVE : connect(SHORT, .415) { FRAME {} }
+rule LOW * DRIVE : connect(LONG, .393) { FRAME {} }
+rule OUT * rotation(UP) { FRAME {rz 86.268308 x .401} }
+rule GAP * position(OUT) : ~position(DOWN) { FRAME {} }
+rule CALF * GAP : connect(ANKLE, .394) { FRAME {} }
+rule STRUT * ~position(GAP) : connect(TIE, .367) { FRAME {} }
+
+rule LEG {
+  BALL {s .035 R 1 G 1 B 1}
+  CRANK {x .38 y .078 z .04}
+  HIP {} KNEE {} ROD1 {} ROD2 {} SHIN {} BRACE {}
+}
+rule CRANK : TURN {
+  BALL {s .028 R 1 G 1 B 1}
+  BAR {s .15}
+  BALL {x .15 s .04 R 1 G 1 B 1}
+}
+rule HIP : rotation(UP) {
+  BAR {s .415}
+  BAR {rz 86.268308 s .401}
+  BAR {x .415 rz 134.183256 s .558}
+}
+rule KNEE : rotation(DOWN) { BAR {s .393} }
+rule ROD1 : position(UP) : rotation(TOP) { BLUE {s .5} }
+rule ROD2 : position(DOWN) : rotation(LOW) { BLUE {s .619} }
+rule BRACE : position(OUT) : rotation(STRUT) { BLUE {s .394} }
+rule SHIN : position(DOWN) : rotation(CALF) {
+  BAR {s .367}
+  BAR {rz 99.096268 s .49}
+  BAR {x .367 rz 132.571387 s .657}
+  BALL {rz 99.096268 x .49 s .045 R 1 B 1}
+}
+rule BAR { BEAM {R 1 G .62 B .15} }
+rule BLUE { BEAM {z .05 R .12 G .74 B 1} }
+rule BEAM { MOVETO {ry 90} LINETO(SECTION) {z 1} }
+rule SECTION { 8*{rz 45} VERTEX {x .025 ry 90} CLOSE CAP }
+```
+
+<DocumentLink href="/motion/walking-leg.mdg" download>Download the walking leg</DocumentLink>
+
+Pause at **0**, **0.5**, **1** and **1.5** seconds. At **2 seconds** the foot
+should return to its starting point. To isolate the rocker motion, remove the
+calls to `SHIN` and `BRACE` in `LEG` and compile again.
+
+## 4. Read the bars in reverse
+
+`UP` gives the upper joint position. To draw the blue rod from there back
+to the pin, `TOP` swaps the radii. Its guide has radius 0.5 and reaches
+0.415 from the pin. This constructs the rod direction in the joint's local
+frame. `ROD1` then takes the position from `UP` and orientation from `TOP`.
+The small Z offset separates overlapping bars visually.
+
+In the full model, look for `DRIVE_A`, `UP_A` and `GAP_A`. Kustvind reuses
+the same construction at different crank phases and mirrors the opposite
+bank. `RUN` translates the chassis, while `CAMERA` and `FOCUS` move the viewpoint.
+Keep travel separate from the leg solution when experimenting with stride.
+
+Next, see [how to keep these bars rigid](/docs/motion/performance).
+The [connection specification](/source/spec/0890-connect-tracks.md) explains
+when a connection is solved live and when a helper stores sampled poses.

@@ -1,0 +1,78 @@
+---
+title: Export a GLB for Blender
+description: Bake a single pose from MDG in Node.js or a live Modeler view and inspect the resulting mesh in Blender.
+---
+
+Use **GLB** when you want editable triangles with vertex colors and basic
+materials. Use **STL** for geometry alone, or **PNG** to keep the appearance of
+a particular render. Keep your MDG source to change the model procedurally.
+
+## Convert a file without a canvas
+
+[Install the package](/docs/reference/api) and save this script as `export.mjs`.
+The script takes a source file, an output path and an optional time in seconds.
+Use a fresh output filename to avoid replacing an existing render asset.
+
+```ts title="export.mjs"
+import { readFile, writeFile } from 'node:fs/promises';
+import { compileGeometry, exportGLB } from '@longknot/modeler';
+
+const [input, output, seconds = '0'] = process.argv.slice(2);
+if (!input || !output) throw new Error('Expected input.mdg output.glb [seconds]');
+const source = await readFile(input, 'utf8');
+const result = compileGeometry(source, { time: Number(seconds) });
+if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+await writeFile(output, exportGLB(result.geometry), { flag: 'wx' });
+```
+
+Download the <DocumentLink href="/motion/walking-leg.mdg" download>walking leg</DocumentLink>
+into the same directory. With Node.js 24, run the following commands.
+
+```bash
+node export.mjs walking-leg.mdg start.glb
+node export.mjs walking-leg.mdg step.glb 0.5
+```
+
+The two files hold different poses of the same leg. The `wx` flag prevents
+overwriting an existing file. For a larger example, open
+[Field Oak](https://modeler.longknot.com/?sample=nature/field-oak.mdg) and
+save the MDG source. Add `params: { LeafSize: 0 }` beside `time` to export
+the exposed branches. For a model using external resources, provide the
+corresponding `fonts`, `meshes` or `resolver` bindings at compilation.
+
+## Capture the current view
+
+```ts title="save-pose.ts"
+import { exportGLB, type ModelerView } from '@longknot/modeler';
+
+export function pose(view: ModelerView, seconds: number) {
+  view.pause();
+  view.seek(seconds);
+  const geometry = view.getGeometry();
+  return exportGLB(geometry);
+}
+```
+
+`getGeometry()` returns a detached copy of the world-space triangles.
+You can inspect or edit its arrays without changing the displayed scene.
+For a direct export from an already compiled view, `view.exportGLB()`
+returns the same bytes as `exportGLB(view.getGeometry())`. Both return
+a `Uint8Array`. The playground's PNG and STL actions are separate from
+these library methods.
+
+## Inspect the result in Blender
+
+1. Choose **File → Import → glTF 2.0** and open `step.glb`.
+2. Select the imported mesh and frame the selection. Use **Material Preview**
+   to inspect the blue links, gold bars and magenta foot.
+3. Import `start.glb` and toggle visibility between the two poses. Add your own
+   camera, floor and lighting before rendering.
+
+Each file contains a single baked pose. The exporter preserves positions,
+normals, vertex colors and a metallic-roughness approximation. It omits animation
+tracks, bones, cameras, lights, textures, UVs and optical effects such as
+transmission. If the scene looks different, check lighting and material
+preview before changing geometry. Empty or malformed geometry can raise
+`EXP-E001`.
+
+See [geometry snapshots and GLB](/source/spec/0920-geometry-glb.md).

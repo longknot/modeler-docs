@@ -11,15 +11,15 @@ const cards = [
   },
   {
     icon: Layers3,
-    title: "Give lines a shape",
-    text: "Sweep custom profiles, hollow contours and local font outlines.",
-    href: "/docs/guides/profiles",
+    title: "Build a walking leg",
+    text: "Use a rotating crank and fixed-length links to move a foot.",
+    href: "/docs/motion/walking-leg",
   },
   {
     icon: Terminal,
-    title: "Stay in your editor",
-    text: "Edit .mdg files beside a live preview in VS Code.",
-    href: "/docs/guides/vscode",
+    title: "Embed a viewer",
+    text: "Use the npm package or a single script to render MDG on a canvas.",
+    href: "/docs/reference/api",
   },
 ];
 export default function Home() {
@@ -91,13 +91,13 @@ export default function Home() {
       <section className="reference-strip">
         <BookOpen size={22} />
         <div>
-          <h2>Understand the model behind the modeler.</h2>
+          <h2>Find an MDG command.</h2>
           <p>
-            Public APIs for integration. Canonical specifications for precise
-            behavior.
+            Look up transforms, repetition, drawing commands and motion
+            operators.
           </p>
         </div>
-        <Link href="/docs/reference/specifications">
+        <Link href="/docs/reference/mdg">
           Read the reference <ArrowRight size={15} />
         </Link>
       </section>

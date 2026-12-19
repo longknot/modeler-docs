@@ -91,11 +91,21 @@ await withCleanup(
           "Original synthetic B/Q/space fixture; no third-party outlines",
       },
       renders: [],
+      leg: [],
     };
-    for (const chapter of chapters) {
+    const leg = [0, 0.5, 1, 1.5].map((time, index) => ({
+      file: "walking-leg.mdg",
+      image: `leg-${index}.png`,
+      time,
+      backend: "webgl2",
+    }));
+    for (const chapter of [...chapters, ...leg]) {
+      const isLeg = leg.includes(chapter);
       await page.goto(`http://127.0.0.1:${server.address().port}`);
       await page.waitForFunction(() => globalThis.__ready);
-      const bytes = await readFile(`public/tutorials/${chapter.file}`);
+      const bytes = await readFile(
+        `public/${isLeg ? "motion" : "tutorials"}/${chapter.file}`,
+      );
       const started = Date.now();
       console.log(`Rendering ${chapter.file} with ${chapter.backend}…`);
       const data = await page.evaluate(
@@ -113,7 +123,7 @@ await withCleanup(
       assert.equal(png.readUInt32BE(16), 768);
       assert.equal(png.readUInt32BE(20), 768);
       await writeFile(`public/tutorials/${chapter.image}`, png);
-      manifest.renders.push({
+      (isLeg ? manifest.leg : manifest.renders).push({
         file: chapter.file,
         image: chapter.image,
         sourceSha256: hash(bytes),
@@ -127,7 +137,10 @@ await withCleanup(
         options:
           chapter.backend === "path-traced"
             ? tracer
-            : { shader: "engine built-in GLSL", hostPreviewLights: lights },
+            : {
+                shader: "engine built-in GLSL",
+                hostPreviewLights: isLeg ? null : lights,
+              },
       });
       console.log(
         `Captured ${chapter.image} (${png.length} bytes, ${Date.now() - started}ms).`,

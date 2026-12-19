@@ -405,3 +405,24 @@ button:focus-visible {
   margin-top: 36px;
   font-size: 13px;
 }
+
+.walking-cycle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 8px;
+  margin-block: 1.5rem;
+}
+.walking-cycle figure,
+.walking-cycle img {
+  margin: 0;
+}
+.walking-cycle img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.walking-cycle figcaption {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}

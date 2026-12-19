@@ -54,3 +54,24 @@ test("[DOC-R009] [DOC-R010] reference images match rendered source/font hashes a
   assert.equal(manifest.renders.at(-1).samples, 256);
   assert.equal(manifest.renders.at(-1).backend, "path-traced");
 });
+
+test("[DOC-R009] [DOC-R015] walking leg pictures match the downloadable program at each quarter turn", async () => {
+  const { leg } = JSON.parse(
+    await readFile("public/tutorials/renders.json", "utf8"),
+  );
+  const source = await readFile("public/motion/walking-leg.mdg");
+  assert.deepEqual(
+    leg.map((r) => r.time),
+    [0, 0.5, 1, 1.5],
+  );
+  for (const [index, frame] of leg.entries()) {
+    assert.equal(frame.file, "walking-leg.mdg");
+    assert.equal(frame.sourceSha256, hash(source));
+    assert.equal(frame.backend, "webgl2");
+    assert.equal(frame.image, `leg-${index}.png`);
+    assert.equal(
+      frame.imageSha256,
+      hash(await readFile(`public/tutorials/${frame.image}`)),
+    );
+  }
+});

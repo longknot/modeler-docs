@@ -1,0 +1,88 @@
+---
+title: Patterns for reusable models
+description: Separate a section from its path, place parts in local frames and control recursive growth with scale.
+---
+
+Start with one part and decide where its origin belongs. A petal can start
+at the flower's center. A door can start at its hinge. Put the origin where
+you want the next rule to attach or rotate the part.
+
+## Sweep one profile along several paths
+
+This six-point rosette uses eight vertices for the cross-section. Each arm
+has a wide shoulder and a narrow tip. Changing the profile once changes every
+arm.
+
+```mdg title="rosette.mdg"
+startshape FLOWER
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {z 5 ry 180} }
+rule SUN { LIGHT {x -2 y 2 z 4 R 1 G 1 B 1} }
+rule FLOWER {
+  6*{rz 60} PETAL {ry 90 R 1 G .45 B .2}
+  BALL {s .24 R 1 G .8 B .15}
+}
+rule PETAL {
+  MOVETO {s .13}
+  LINETO(SECTION) {z 5 s 2}
+  LINETO(SECTION) {z 3 s .1}
+}
+rule SECTION {
+  8*{rz 45} VERTEX {x 1 ry 90}
+  CLOSE CAP
+}
+```
+
+`SECTION` describes a slice in its own XY plane. `PETAL` travels along local
+Z and varies the scale between sections. `FLOWER` points the first arm
+outward with `ry 90` and places six copies around Z. Replace `8*{rz 45}`
+with `4*{rz 90}` to compare a square section. No path edits are necessary.
+
+Scale also changes the local unit of travel. Here the first segment advances
+`5 × 0.13 = 0.65` units. Its endpoint doubles the scale. The next segment
+advances `3 × 0.26 = 0.78` units. Keep this in mind when adjusting taper.
+
+## Let a branch repeat itself
+
+```mdg title="fork.mdg"
+startshape TREE
+minsize .09
+maxiter 10000
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {z 6 ry 180} }
+rule SUN { LIGHT {x -2 y 2 z 4 R 1 G 1 B 1} }
+rule TREE { FORK {y -1.5 R .2 G .8 B .5} }
+rule FORK {
+  STEM {}
+  BALL {s .065}
+  FORK {y 1 rz 28 s .65}
+  FORK {y 1 rz -28 s .65}
+}
+rule STEM { MOVETO {rx -90} LINETO(BARK) {z 1 s .65} }
+rule BARK { 6*{rz 60} VERTEX {x .05 ry 90} CLOSE CAP }
+```
+
+Each child inherits a smaller frame. `minsize` stops calls once the scale
+is small enough. Raise the cutoff to `.2` to see fewer levels. A small
+increase in scale can add an entire generation of calls. Keep an iteration
+budget while experimenting.
+
+In [Field Oak](https://modeler.longknot.com/?sample=nature/field-oak.mdg),
+set `LeafSize` to zero to inspect the wood. Look for `ASCENT` and its
+calls to `LATERAL` between trunk segments. Each side branch grows from
+the current frame and returns control to the trunk. Weighted alternatives
+give the branches different shapes. Keep the seed fixed while comparing edits.
+
+## Reuse a track as a construction tool
+
+Open [Knots](https://modeler.longknot.com/?sample=legacy/knots.mdg).
+`RING * ZPATH : YPATH : XPATH` combines three rotations at matching
+indices. Each `ALINETO` extends the path. Switch presets, then vary one
+frequency at a time. Returning to the original orientation alone does not
+guarantee closure. The accumulated displacements must also bring the path
+back to its starting point.
+
+See [profiles](/docs/guides/profiles), [tracks](/docs/motion/tracks) and the
+[evaluator specification](/source/spec/0040-evaluator.md).

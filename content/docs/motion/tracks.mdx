@@ -1,0 +1,105 @@
+---
+title: Tracks, splines and inverse poses
+description: See the same path as a sequence of dots, a moving object and a camera route. Combine tracks while keeping an object upright.
+---
+
+A track is a sequence of poses. Imagine placing a bead at every pose to see
+a path, then sliding a single gold bead along it. Both use the same rule.
+
+## Draw the path and ride it
+
+Open the [playground](https://modeler.longknot.com/), choose **Editor**, paste
+the program and press **Ctrl+Enter** (**Cmd+Enter** on macOS). Press **Play**.
+
+```mdg title="follow-path.mdg"
+startshape SCENE
+duration 4
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y 0 z 5 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule ROUTE fps 8 spline {
+  FRAME(0) {x -1.5 y -.5}
+  FRAME(1) {x -.8 y .6}
+  FRAME(3) {x .8 y -.6}
+  FRAME(4) {x 1.5 y .5}
+}
+rule SCENE { PATH {} RIDER {} }
+rule PATH * ROUTE { BALL {s .035 G .7 B .9} }
+rule RIDER : ROUTE { BALL {s .15 R 1 G .6 B .1} }
+```
+
+<DocumentLink href="/motion/follow-path.mdg" download>Download the path example</DocumentLink>
+
+| Syntax | What supplies the pose | What you see |
+| --- | --- | --- |
+| `PATH * ROUTE` | Each stored index, in order | All 33 dots, including both ends |
+| `RIDER : ROUTE` | The current time in seconds | One bead moving over four seconds |
+| `PATH * ROUTE : TILT` | Index from ROUTE, matching index from TILT | Each dot also takes its corresponding tilt |
+
+In the last form, an absent matching index contributes no transform.
+Outside an indexed iteration, two timed tracks each sample their own clock.
+
+## Time, density and speed
+
+**Time** chooses a pose. **Index** counts samples. **Distance** measures how far
+apart poses are in space. Pause at one second. The gold bead is at the second
+authored key, which has sample index 8. The unequal gaps between dots reveal
+changes in speed. Change `fps 8` to `fps 16`. The path now has 65 dots and the
+trip still takes four seconds.
+
+A spline needs at least two keys, starting at zero with strictly increasing
+times. Each pose starts from the same incoming frame. Ordinary `FRAME` commands
+accumulate changes instead. For example, two successive `FRAME {x 1}` commands
+advance twice along local X. Wrap `FRAME {}` in a helper rule to isolate each call.
+
+Modeler builds a smooth cubic curve for position and orientation, with zero
+endpoint tangents. Scale, color and weight interpolate linearly. The engine
+samples the curve at the rule's rate, then uses ordinary track interpolation
+between samples. Without a rule rate it uses scene `fps`, then 24. A track
+holds its final pose when playback outlasts it. To make a camera dolly, use
+`camerarule ROUTE` with a separate `cameratarget` rule and move the route
+away from the subject so the camera never meets its target.
+
+## Undo the turn but keep the orbit
+
+```mdg title="upright.mdg"
+startshape MARKER
+duration 2
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y 0 z 4 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule TURN fps 24 { /48*[rz 360] FRAME {} }
+rule ARM { FRAME {x 1} }
+rule MARKER : TURN : ARM : ~TURN {
+  BALL {s .16 G .7 B .9}
+  BALL {y .26 s .07 R 1 G .65 B .12}
+}
+```
+
+<DocumentLink href="/motion/upright.mdg" download>Download the upright marker</DocumentLink>
+
+`TURN` turns the local axes. `ARM` steps along the rotated X axis. `~TURN`
+undoes the orientation at **the same time**, leaving the marker at its new
+position. The small gold ball stays above the blue one. Remove `: ~TURN` and
+compare them at half a second. Inverting a zero scale raises `ANIM-E007`.
+
+## Borrow just one component
+
+| Operand | Contribution |
+| --- | --- |
+| `position(T)` | Local translation |
+| `rotation(T)` | Orientation |
+| `scale(T)` | Signed uniform scale |
+| `color(T)` | Additive red, green, blue and alpha |
+| `weight(T)` | Additive u, v, H and L |
+
+For example, `: position(ROUTE) : rotation(TURN)` lets a rider face a direction
+independent of its route. `~position(T)` subtracts only the displacement.
+Changing colors or weights on geometry can require [dynamic construction](/docs/motion/performance).
+
+Next, [turn a position into an angle](/docs/motion/connections).
+Details are in [sampling](/source/spec/0070-animation.md),
+[splines](/source/spec/0870-spline-tracks.md), [inverse poses](/source/spec/0880-inverse-tracks.md)
+and [components](/source/spec/0910-track-components.md).

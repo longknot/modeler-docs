@@ -1,87 +1,143 @@
 ---
-title: Public API overview
-description: Embed the engine with createModeler, explicit renderers, parameters, local resources and export.
+title: Use Modeler from JavaScript
+description: Install @longknot/modeler, embed a canvas with orbit controls, update parameters and choose a rendering backend.
 ---
 
-The library exposes four package entry points: `modeler-v2`, `modeler-v2/language`,
-`modeler-v2/render` and `modeler-v2/fonts`. The package in this workspace is private;
-these names describe its package interface, not a claimed public npm release.
+## Install the package
 
-## Create a view
+These examples target [@longknot/modeler 0.2.2](https://www.npmjs.com/package/@longknot/modeler/v/0.2.2).
+Use a browser project with ES module support, such as a Vite application.
 
-In a library host with the local package available, supply a canvas to create the
-default WebGL2-backed view:
+```bash
+npm install @longknot/modeler@0.2.2
+```
+
+| Import path | Use it for |
+| --- | --- |
+| `@longknot/modeler` | Views, orbit controls, geometry snapshots and GLB export |
+| `@longknot/modeler/language` | Parsing and lowering MDG |
+| `@longknot/modeler/render` | WebGL2, WebGPU raster and path tracing backends |
+| `@longknot/modeler/scene` | Scene manifests and resource loading |
+| `@longknot/modeler/fonts` | Loading local font data |
+
+## Mount an interactive model
+
+Add `<canvas id="scene" width="600" height="400"></canvas>` to the page.
+Run this module once the canvas exists. Drag to orbit and scroll to zoom.
 
 ```ts title="create-view.ts"
-import { createModeler } from 'modeler-v2';
+import { attachOrbitControls, createModeler } from '@longknot/modeler';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 if (!canvas) throw new Error('A scene canvas is required.');
+
+const source = `param float Span = 1 [.5, 2]
+startshape PAIR
+duration 4
+lightrule SUN
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule SPIN fps 24 { /96*[rz 360] FRAME {} }
+rule PAIR : SPIN {
+  BALL {s .3 R 1 G .6 B .1}
+  BALL {x $Span s .15 G .7 B 1}
+}`;
 
 const view = createModeler({ element: canvas });
-const result = view.compile('startshape MAIN\nrule MAIN { R 1 BALL }');
-if (!result.ok) console.error(result.diagnostics);
+view.resize(canvas.width, canvas.height, 1);
+const detach = attachOrbitControls(view, canvas);
 
-// Dispose when the host removes this view.
-view.dispose();
+export function setSpan(Span: number) {
+  view.setParams({ Span });
+  const result = view.compile(source);
+  if (!result.ok) {
+    console.error(result.diagnostics);
+    return;
+  }
+  view.play();
+}
+setSpan(1);
+
+export function unmount() {
+  detach();
+  view.dispose();
+}
 ```
 
-Compilation is synchronous and returns a result with diagnostics. Core parsing
-and compilation do not fetch files or access the network. A host supplies module
-and font resources through the corresponding options.
+Call `setSpan(1.5)` to increase the orbit radius. `setParams` stores values
+for the next compilation. Inspect `getParams()`, `getParamValues()` and
+`getPresets()` after compiling to generate controls. For a responsive host,
+pass the canvas's CSS width, CSS height and pixel ratio to `view.resize` when
+its container changes size. Call `unmount()` when removing the view.
 
-## Choose a renderer explicitly
+For a reproducible pose, pause and call `view.seek(1)`. A quarter turn takes
+one second here. Use `view.exportSTL()` for binary triangles,
+`await view.exportPNG(1024, 1024)` for a PNG Blob or
+[export the current pose as GLB](/docs/guides/glb).
 
-WebGPU initialization is asynchronous. Create its backend first, then inject it:
+## Use a standalone HTML file
+
+Copy `node_modules/@longknot/modeler/dist/modeler.umd.js` beside this HTML file.
+The classic script exposes `Modeler` on the page. This example needs no bundler.
+
+```html title="index.html"
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Modeler orbit</title>
+<canvas id="scene" width="480" height="480"></canvas>
+<script src="./modeler.umd.js"></script>
+<script>
+  const canvas = document.querySelector('#scene');
+  if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing canvas');
+  const view = Modeler.createModeler({ element: canvas });
+  const result = view.compile(
+    'startshape RING\nlightrule SUN\n' +
+    'rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }\n' +
+    'rule RING { 12*{rz 30} BEAD {} }\n' +
+    'rule BEAD { BALL {x 1 s .2 R 1 G .6 B .1} }'
+  );
+  if (result.ok) Modeler.attachOrbitControls(view, canvas);
+  else console.error(result.diagnostics);
+</script>
+</html>
+```
+
+To load the same version from a CDN, change the script source to the
+[pinned jsDelivr bundle](https://cdn.jsdelivr.net/npm/@longknot/modeler@0.2.2/dist/modeler.umd.js).
+The local file keeps the example usable offline.
+
+## Choose a backend
+
+The default is WebGL2. For WebGPU raster, create the backend asynchronously
+before passing it to the view. Handle initialization failure in your host.
 
 ```ts title="webgpu-view.ts"
-import { createModeler } from 'modeler-v2';
-import { createWebGPUBackend } from 'modeler-v2/render';
+import { createModeler } from '@longknot/modeler';
+import { createWebGPUBackend } from '@longknot/modeler/render';
 
-const canvas = document.querySelector<HTMLCanvasElement>('#scene');
-if (!canvas) throw new Error('A scene canvas is required.');
-
-const backend = await createWebGPUBackend(canvas);
-const view = createModeler({ element: canvas, backend });
-const result = view.compile('startshape MAIN\nrule MAIN { R 1 BALL }');
-if (!result.ok) console.error(result.diagnostics);
-view.dispose();
+export async function mount(canvas: HTMLCanvasElement) {
+  const backend = await createWebGPUBackend(canvas);
+  const view = createModeler({ element: canvas, backend });
+  const result = view.compile('startshape MAIN\nrule MAIN { R 1 BALL }');
+  if (!result.ok) {
+    view.dispose();
+    throw new Error(JSON.stringify(result.diagnostics));
+  }
+  return view;
+}
 ```
 
-`createWebGPUPathTracerBackend` is the separate path-tracing factory. Backend
-capabilities distinguish technology, mode and enabled features. See the
-[renderer guide](/docs/guides/rendering) before choosing a mode.
+`createWebGPUPathTracerBackend` is the separate path-tracing factory.
+See [rendering and capabilities](/docs/guides/rendering) for mode selection.
 
-## Common view operations
+## Bind resources
 
-| Operation | Purpose |
-| --- | --- |
-| `compile(source)` | Compile a source string; inspect `ok` and `diagnostics`. |
-| `getParams()`, `getPresets()` | Read declarations/presets for host controls. |
-| `setParams(values)` | Set overrides for subsequent compilation; recompile to apply them. |
-| `play()`, `pause()`, `seek(seconds)` | Control a compiled positive-duration timeline. |
-| `orbit(dx, dy)`, `zoom(delta)`, `resetCamera()` | Change manual camera offsets. |
-| `resize(width, height, dpr)` | Update host sizing/projection. |
-| `exportSTL()` | Return binary STL bytes for compiled geometry/current pose. |
-| `exportPNG(width, height)` | Asynchronously capture a PNG Blob. |
-| `dispose()` | Release owned resources. |
+`compile` is synchronous. Supply modules, meshes and fonts through the host.
+For example, `loadFont(ArrayBuffer)` from `@longknot/modeler/fonts` returns
+a result. On success, pass `fonts: { 'local-font': result.font }` to
+`createModeler`. The [font guide](/docs/guides/fonts) covers outlines
+and shaping limits. Keep resource bindings stable for each compile.
 
-## Bind local fonts
-
-`loadFont(ArrayBuffer)` from `modeler-v2/fonts` returns a result containing either
-a `FontResource` or diagnostics. Supply successful resources in
-`createModeler({ element: canvas, fonts: { 'local-font': resource } })`. A
-`GLYPHS("local-font", "B")` command then resolves that name during profile evaluation.
-Bindings are snapshotted per compile; a host must not mutate a resource's behavior
-behind that snapshot. Read the [font guide](/docs/guides/fonts) for limits.
-
-## The contract
-
-This page is an introduction, not a complete generated type reference. Public
-interfaces and semantics are defined by
-[SPEC-0100](/source/spec/0100-public-api.md), the
-[rendering contract](/source/spec/0130-rendering-backend-contract.md) and
-[font resources](/source/spec/0310-font-profile-resources.md). The
-[canonical source index](/docs/reference/specifications) exposes their status and
-exact Markdown snapshots. The `modeler-v2/language` entry exposes parsing and lowering with structured
-results for lower-level integrations. There is no public `modeler-v2/ir` subpath.
+See the [public API](/source/spec/0100-public-api.md),
+[render backend contract](/source/spec/0130-rendering-backend-contract.md) and
+[package specification](/source/spec/0810-npm-release-package.md).

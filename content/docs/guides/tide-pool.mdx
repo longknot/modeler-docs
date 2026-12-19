@@ -1,0 +1,59 @@
+---
+title: Inside Hidden Tide Pool
+description: Read a layered coastal scene by isolating the tide, a school of fish and a crab with its own local gait.
+---
+
+[Open Hidden Tide Pool](https://modeler.longknot.com/?sample=nature/hidden-tide-pool.mdg)
+and seek to **16 seconds**. Look between the rocks at the front. The crab has
+emerged, a school of fish moves above it, and foam rises with the waterline.
+
+With a large model, first find `startshape`. Here it points to `INLET`, a short
+list of calls. Work on a copy in **Editor**. Remove calls from this list to
+isolate parts, keeping the rule definitions available.
+
+## Move two layers together
+
+Keep `BASIN`, `LEDGES`, `SURFACE` and `SHALLOWS`. Compile and play.
+Both `SURFACE : SWELL` and `SHALLOWS : SWELL` use the same vertical displacement.
+Foam stays at the waterline because both groups read the same track.
+
+`SWELL` repeats `SWELL_CYCLE` seven times and adds the closing pose.
+Its rate is 2.8 samples per second. Increase that rate to 5.6. Watch the
+second half of the 30-second scene. The water stops after using its last
+key. To keep it moving for the entire scene, double the repeat count too.
+
+## Give the school a common route
+
+Restore `SHOAL`. Find `SCHOOL : MIGRATE`. Its herring each have their own
+small placement and scale, but one rule moves the whole group. Change the
+offset of a single `HERRING_B` call. It keeps its new place in the formation.
+
+Compare `FLIGHT : SOAR` above the water. A bird and a fish can cross the same
+part of the frame at different times because they use independent tracks.
+You can retime the flight without editing a single fish.
+
+## Separate travel from gait
+
+Restore `FORAGER` and pause at 16 seconds again.
+
+| Rule | Responsibility | Experiment |
+| --- | --- | --- |
+| `FORAGER : SCUTTLE` | Sideways travel of the entire crab | Remove the attachment temporarily to keep the body in place. |
+| `CRAB` | Shell, mirrored sides and pincers | Change the scale on the call inside `FORAGER`. |
+| `LEG : STEP` | Rotation about one local joint | Remove just `: STEP` to freeze one set of legs. |
+| `LEG_B : CLICK` | A second leg motion | Compare the other legs while the first set stays still. |
+
+The crab still needs to walk when its route changes. That is a useful test of
+a rule boundary. Put each joint at the local origin of the part it controls,
+then move the assembled animal from outside that rule.
+
+## Show what is underwater
+
+The model leaves the front of the water volume open. Its top surface carries
+the visible ripples. Orbit to the side to see how the cutaway reveals the
+seabed. Try a low view by changing `EYE` to `FRAME {y -.5 z 10}` and `FOCUS`
+to `FRAME {y -1.5 z 1}`. The motion rules stay intact.
+
+For a smaller model that uses the same idea of shared motion, see
+[tracks and inverse poses](/docs/motion/tracks). For mechanical motion with
+a geometric constraint, try [Kustvind](/docs/motion/walking-leg).

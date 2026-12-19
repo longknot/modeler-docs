@@ -12,7 +12,7 @@
     "traceability": "node scripts/traceability.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run traceability && npm run build && node scripts/check-output.mjs",
     "test:browser": "node test/browser.mjs",
-    "tutorials:render": "node scripts/render-tutorials.mjs"
+    "tutorials:render": "node scripts/prepare.mjs && node scripts/render-tutorials.mjs"
   },
   "dependencies": {
     "cn": "0.5.2",

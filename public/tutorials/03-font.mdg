@@ -7,7 +7,7 @@ rule MAIN {
 }
 
 rule ROUND {
-  16*{ rz 22.5 } VERTEX { ry 90 z .16 }
+  16*{ rz 22.5 } VERTEX { x .16 ry 90 }
   CLOSE
 }
 

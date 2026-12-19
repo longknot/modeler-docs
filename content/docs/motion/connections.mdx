@@ -1,0 +1,102 @@
+---
+title: Projection and fixed-length links
+description: Build a pendulum from a rotating pin, then drive a slider with a rod of fixed length.
+---
+
+A connection samples a **driver**, then searches a **guide** in their shared
+local coordinates. The guide supplies a pose, including its orientation.
+Only the driver advances the mechanism's clock.
+
+## Turn horizontal travel into a swing
+
+The blue pin runs around a circle. A gold marker follows its horizontal
+position. The same guide assigns an angle to every point between its ends.
+The bob takes just that angle, so its pivot stays still.
+
+```mdg title="projection.mdg"
+startshape SCENE
+duration 2
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y .3 z 6 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule KEY { FRAME {} }
+rule PIN fps 24 { /48*[rz 360] KEY {x 1} }
+rule GUIDE { KEY {x -1 rz -25} KEY {x 1 rz 25} }
+rule SWING * PIN : connect(GUIDE) { FRAME {} }
+rule SCENE {
+  ORBIT {y 1.1}
+  SLIDE {y 1.1}
+  BALL {s .08 R 1 G .7 B .2}
+  BOB {}
+}
+rule ORBIT : PIN { BALL {s .11 G .7 B 1} }
+rule SLIDE : position(SWING) { BALL {z .2 s .07 R 1 G .7 B .2} }
+rule BOB : rotation(SWING) {
+  10*{y -.13} DOT {}
+  BALL {s .18 R 1 G .7 B .2}
+}
+rule DOT { BALL {s .025 R 1 G .7 B .2} }
+```
+
+<DocumentLink href="/motion/projection.mdg" download>Download the projected pendulum</DocumentLink>
+
+| Seconds | Pin X | Guide rotation |
+| --- | --- | --- |
+| 0 | +1 | +25° |
+| 0.5 | 0 | 0° |
+| 1 | −1 | −25° |
+| 1.5 | 0 | 0° |
+| 2 | +1 | +25° |
+
+`connect(GUIDE)` returns the **closest point** on the guide, clamped to
+its endpoints. Change the guide rotations to ±40° and compare the bob's
+travel with the unchanged pin. This is a prescribed swing. No gravity
+simulation is involved.
+
+## Give the connection a length
+
+For a piston, ask a different question. Where can the slider sit on its rail
+while staying exactly one rod length from the crank pin?
+
+```mdg title="slider.mdg"
+param float Reach = 1.5 [1.3, 1.7]
+startshape SCENE
+duration 2
+camerarule EYE
+lightrule SUN
+rule EYE { FRAME {y .8 z 5 ry 180} }
+rule SUN { LIGHT {x 1 y 2 z 4 R 1 G 1 B 1} }
+rule KEY { FRAME {} }
+rule PIN fps 24 { /48*[rz 360] KEY {x .5} }
+rule GUIDE { KEY {y .6} KEY {y 2.4} }
+rule SLIDER * PIN : connect(GUIDE, $Reach) { FRAME {} }
+rule SCENE { CRANK {} HEAD {} }
+rule CRANK : PIN { BALL {s .12 G .7 B 1} }
+rule HEAD : SLIDER { BALL {s .15 R 1 G .7 B .2} }
+```
+
+<DocumentLink href="/motion/slider.mdg" download>Download the slider</DocumentLink>
+
+At the default reach, the pin is directly above the origin at 0.5 seconds.
+The slider is at Y = 2. At 1.5 seconds the pin is below the origin and the
+slider is at Y = 1. The distance between them remains 1.5.
+
+The engine intersects a sphere centered on the pin with the sampled guide,
+segment by segment. **The first hit in guide order wins.** Reverse a guide with
+two hits to pick the other branch. The distance is a straight line in 3D.
+It measures neither elapsed time nor distance traveled along the guide.
+
+- Omitting the length selects projection. A length of zero requires actual contact.
+- Both forms interpolate the guide's pose. A straight guide with no rotation
+  leaves the slider upright. A connecting rod needs its own orientation.
+- The single linked `*` with an empty `FRAME {}` forwards the driver's clock.
+  A timed consumer samples the pin before solving, even between keys.
+- `ANIM-E008` means a connection could not be solved. Check the guide extent,
+  units, shared origin and reach through the entire turn. Curved guides use
+  chords between samples and have no implicit closing edge.
+
+Try the [curved guide](https://modeler.longknot.com/?sample=motion/connect.mdg)
+or continue to [one walking leg](/docs/motion/walking-leg).
+See [fixed length](/source/spec/0890-connect-tracks.md) and
+[projection](/source/spec/0900-guide-projection.md).

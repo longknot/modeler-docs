@@ -22,8 +22,7 @@ GPU used by your browser or VS Code installation.
 ## Raster preview
 
 Raster backends are useful for interactive modeling and animation. They share the
-engine's geometry and camera contracts. The webapp supplies its own matching
-GLSL/WGSL preview shaders. Built-in raster backends retain their legacy shading
+engine's geometry and camera contracts. The playground uses the engine's native raster shaders. Built-in raster backends retain their legacy shading
 scope and reject unsupported explicit material models.
 
 A `MATERIAL` declaration describes more than a raster preview necessarily shades.
@@ -63,7 +62,8 @@ image from the selected backend. It contains no editor controls. Raster export i
 the webapp is square at 1024 pixels; tracing export uses its selected resolution.
 The VS Code extension has its own 64–2048 square PNG setting.
 
-For integrations, read the [public API overview](/docs/reference/api) and the
+To take a colored mesh into Blender, [export a static GLB](/docs/guides/glb)
+from the library. For integrations, read the [public API overview](/docs/reference/api) and the
 rendering contract in [SPEC-0130](/source/spec/0130-rendering-backend-contract.md).
 
 ### Native color tints
