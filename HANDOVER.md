@@ -1,4 +1,19 @@
-# Documentation handover — 2026-12-19
+# Documentation handover — 2026-12-28
+
+## Standalone modeler.js example
+
+The JavaScript guide uses the preferred local browser filename from library
+commit 14ddb90. Keep the 0.2.2 CDN example on modeler.umd.js. The standalone
+HTML compiled offline in software Chromium with both the new installed bundle
+and a renamed copy of the 0.2.2 script. No release or publication.
+
+The tutorial images still require the 0.2.2 engine at a536e67. The current
+0.4.0 checkout failed that existing provenance assertion. With MODELER_ROOT
+pointing to a clean build of a536e67, npm run check passed all 16 tests,
+16/16 requirements, 28 static HTML pages and 1,746 local links and assets.
+Keep that pin until the tutorial images are regenerated together.
+
+## Earlier handover — 2026-12-19
 
 ## Modeler 0.2.2 guides
 
