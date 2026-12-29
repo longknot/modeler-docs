@@ -77,7 +77,10 @@ test("[DOC-R012] validates locked sibling checkouts and selected static export b
   assert.equal(checkouts[0].with.path, "modeler-docs");
   assert.equal(checkouts[1].with.repository, "longknot/modeler");
   assert.equal(checkouts[1].with.path, "modeler-v2");
-  assert.equal(checkouts[1].with.ref, `\${{ vars.MODELER_REF || 'main' }}`);
+  assert.equal(
+    checkouts[1].with.ref,
+    `\${{ vars.MODELER_REF || 'a536e67b87e812a6a6e40bf7f4469180d36adbde' }}`,
+  );
   assert.equal(
     steps.find((s) => s.uses?.startsWith("actions/setup-node@")).with[
       "node-version"
@@ -155,6 +158,7 @@ test("[DOC-R014] documents project/root setup, canonical revision and owner acti
     "DOCS_BASE_PATH",
     "NEXT_PUBLIC_BASE_PATH",
     "MODELER_REF",
+    "a536e67b87e812a6a6e40bf7f4469180d36adbde",
     "Settings",
     "GitHub Actions",
     "new",

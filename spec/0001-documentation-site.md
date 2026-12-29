@@ -106,7 +106,7 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   downloadable source/font availability. No embedded live renderer is added.
 
 - **DOC-R011** (MUST) Static exports MUST work with an empty base path (root/custom-domain hosting) or /modeler-docs (project Pages hosting), selected at build time by NEXT_PUBLIC_BASE_PATH. Internal navigation, local search requests/results, tutorial images/source/font downloads, favicon and canonical Markdown links MUST remain within the selected mount, without broken same-origin requests. Invalid base paths MUST fail explicitly. Local root behavior and existing content/metadata/example checks MUST be preserved.
-- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is / for https://docs.modelerjs.org/. DOCS_BASE_PATH may select /modeler-docs for project hosting. MODELER_REF selects a matching canonical revision, default main. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
+- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is / for https://docs.modelerjs.org/. DOCS_BASE_PATH may select /modeler-docs for project hosting. MODELER_REF may override the canonical revision. The default MUST match the committed tutorial images (0.2.2 at a536e67b87e812a6a6e40bf7f4469180d36adbde). Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
 - **DOC-R013** (MUST) A separate Pages deployment job MUST depend on successful validation and publish only main push/manual runs, using github-pages environment and pages:write/id-token:write permissions confined to that job. PR and non-main manual runs MUST NOT deploy. Actions MUST use Node24-based versions, including the Pages artifact uploader's underlying JavaScript action.
 - **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, MODELER_REF pinning and render-provenance compatibility, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
 - **DOC-R015** (MUST) A motion guide series MUST teach timed and indexed sampling,
@@ -212,6 +212,11 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-29 — Approved DOC-R012 and DOC-R014 after the docs.modelerjs.org
+  deployment failed DOC-R009 and DOC-R010 on a moving library branch.
+  Default to the verified tutorial revision. Keep the provenance checks and
+  explicit override for coordinated upgrades.
 
 - 2026-12-29 — Approved after self-review of the owner’s domain migration. DOC-R002 and DOC-R012 use the dedicated playground and documentation domains. Build at the root by default and retain opt-in project hosting.
 

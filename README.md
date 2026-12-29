@@ -29,6 +29,7 @@ From their parent directory:
 
 ```sh
 cd modeler-v2
+git switch --detach a536e67b87e812a6a6e40bf7f4469180d36adbde
 npm ci
 npm run build
 cd ../modeler-docs
@@ -82,7 +83,7 @@ Repository variables under **Settings → Secrets and variables → Actions → 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DOCS_BASE_PATH` | `/` | Custom-domain root. Set `/modeler-docs` only for project-path hosting. |
-| `MODELER_REF` | `main` | Canonical library revision. Pin a commit/tag matching the checked-in tutorial render provenance for reproducible builds. |
+| `MODELER_REF` | `a536e67b87e812a6a6e40bf7f4469180d36adbde` | Modeler 0.2.2, matching the committed tutorial images. Change alongside a verified image update. |
 
 `NEXT_PUBLIC_BASE_PATH` is the corresponding local build setting. Root hosting is
 the local default; changing the path requires rebuilding. To reproduce the
