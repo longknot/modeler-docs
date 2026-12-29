@@ -4,7 +4,7 @@ title: Initial Modeler v2 Documentation Site
 status: Verified
 owners: [core]
 created: 2026-11-29
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Initial Modeler v2 Documentation Site
@@ -141,6 +141,15 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   paused or won. Count each of three stars once on landing, finish on the
   third and reset progress on restart. Surface initialization failures in
   the status area. Idle play MUST schedule no animation frames.
+- **DOC-R020** (MUST) The searchable comparison page at /docs/comparison/
+  MUST follow the introduction and precede the quickstart. Compare modeler.js,
+  Three.js, Babylon.js, Spline, OpenSCAD and Context Free by authoring workflow
+  and project fit. Explain rule composition and AI-assisted editing, and how
+  to share a static GLB or geometry snapshot with a JavaScript application.
+- **DOC-R021** (MUST) Show the same twelve-bead ring in MDG, Three.js and
+  Babylon.js. Match centers in the XY plane at radius 1.4 and sphere radius
+  0.18. State the host assumptions and exclude rendering and performance
+  comparisons. Keep third-party engines out of the documentation runtime.
 
 ## Grammar and Interface
 
@@ -213,6 +222,14 @@ Then the same file runs offline and exposes the editable level
 Given the initial pond
 When the player tries water, pauses, resumes, revisits a star, collects all three and restarts
 Then only legal hops score, the game ends and restart restores the initial state
+
+Given a reader searching for Babylon.js
+When the reader opens the comparison page
+Then they can choose among six workflows and find the quickstart and export guide
+
+Given the three ring examples
+When each is evaluated in its stated host
+Then the same twelve sphere centers and radii are produced
 ```
 
 ## Test Plan
@@ -238,6 +255,8 @@ Then only legal hops score, the game ends and restart restores the initial state
 | DOC-R017 | test/game.test.mjs lesson progression, test/browser.mjs search and layout |
 | DOC-R018 | test/game.test.mjs bundle identity, test/game-browser.mjs play and offline download |
 | DOC-R019 | test/game-browser.mjs input, blocked moves, scoring, pause, win, restart, idle and failed initialization |
+| DOC-R020 | test/content.test.mjs order, workflow and links, test/browser.mjs search and layout, website test/site.test.mjs homepage link |
+| DOC-R021 | test/examples.test.mjs ring geometry and snippet checks, test/browser.mjs example tabs, independent execution with both external libraries recorded in HANDOVER.md |
 
 ## Parity Notes
 
@@ -251,6 +270,14 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-30 — Implemented and verified DOC-R020–021 after independent
+  conformance review. All 21 requirements passed. Chromium verified search,
+  tabs and layout. See HANDOVER.md for the 12- and 24-bead checks.
+
+- 2026-12-30 — Approved DOC-R020–021 after independent and self-review to
+  help readers select a tool and compare one small model across three
+  authoring environments.
 
 - 2026-12-29 — Verified DOC-R017–019 at both mounts. All 19 tests and
   19 requirements passed along with search, offline gameplay, layout and

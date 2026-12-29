@@ -7,6 +7,38 @@ import { pathToFileURL } from "node:url";
 
 import { exampleRoot as root, sourceRoot } from "../scripts/engines.mjs";
 
+test("[DOC-R021] comparison places twelve beads with the stated radius and spacing", async () => {
+  const text = await readFile("content/docs/comparison.mdx", "utf8");
+  const { compileGeometry } = await import(
+    pathToFileURL(resolve(root, "dist/modeler.es.js")).href
+  );
+  const model = compileGeometry(text.match(/```mdg[^\n]*\n([\s\S]*?)```/)[1]);
+  assert.ok(model.ok, JSON.stringify(model.diagnostics));
+  const { positions } = model.geometry;
+  const sectors = new Set();
+  const step = Math.PI / 6;
+  // The ring has disjoint beads. Assign each vertex to its nearest angular sector.
+  for (let i = 0; i < positions.length; i += 4) {
+    const [x, y, z] = positions.subarray(i, i + 3);
+    const sector = (Math.round(Math.atan2(y, x) / step) + 12) % 12;
+    sectors.add(sector);
+    const angle = sector * step;
+    const radius = Math.hypot(
+      x - 1.4 * Math.cos(angle),
+      y - 1.4 * Math.sin(angle),
+      z,
+    );
+    assert.ok(Math.abs(radius - 0.18) < 1e-5);
+  }
+  assert.equal(sectors.size, 12);
+  const modules = [...text.matchAll(/```js[^\n]*\n([\s\S]*?)```/g)];
+  assert.equal(modules.length, 2);
+  for (const [, input] of modules)
+    execFileSync(process.execPath, ["--input-type=module", "--check"], {
+      input,
+    });
+});
+
 async function pages(dir) {
   let result = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {

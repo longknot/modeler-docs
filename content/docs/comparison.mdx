@@ -1,0 +1,153 @@
+---
+title: How modeler.js compares
+description: Compare six ways to build a model, then make the same ring of beads in MDG, Three.js and Babylon.js.
+---
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+A good way to choose a tool is to ask what you’ll want to change tomorrow.
+Will you edit a rule that shapes a hundred branches, tune how a camera moves
+through a forest, or adjust the composition by eye?
+
+## Where modeler.js fits
+
+| Tool | What you work with |
+| --- | --- |
+| **modeler.js** | MDG rules that generate 3D geometry and animation, with a JavaScript API for the host application |
+| [Three.js](https://threejs.org/manual/pages/creating-a-scene.html) | A 3D scene of objects, cameras and materials that you assemble and render from JavaScript |
+| [Babylon.js](https://doc.babylonjs.com/features/featuresDeepDive/cameras) | A 3D engine with built-in systems for interactive scenes, including cameras, input and collisions |
+| [Spline](https://docs.spline.design/) | A visual editor for designing objects, arranging scenes and adding interactions |
+| [OpenSCAD](https://openscad.org/) | Scripts that construct solid models from dimensions, transforms and Boolean operations |
+| [Context Free](https://www.contextfreeart.org/) | Shape replacement rules for generating 2D artwork |
+
+## How a rule builds a model
+
+In MDG, a rule can call another rule in a new local coordinate frame.
+A branch can place leaves along its length, then call itself at a smaller
+scale to grow twigs. Editing the leaf rule changes every leaf. Editing the
+branching rule changes where the leaves grow.
+
+That separation also helps when [working with AI](/docs/guides/chatgpt).
+Try asking for a specific edit such as “Double the number of beads but
+keep the ring radius and bead size unchanged.” You can check the change
+in the source and preview the result. The same source works by hand in
+the playground.
+
+## One ring, three implementations
+
+Place twelve spheres of radius **0.18** around a circle of radius **1.4**
+in the XY plane. Each center is 30° from its neighbors. The examples
+compare placement only. Tessellation, materials, lighting and rendering
+cost can differ.
+
+<Tabs items={['MDG', 'Three.js', 'Babylon.js']}>
+<Tab value="MDG">
+
+Paste this program into the [playground](https://playground.modelerjs.org/).
+The repeat divides one full turn into equal steps. The bead rule moves
+outward along its own X axis.
+
+```mdg title="ring.mdg"
+param int Count = 12 [3, 24]
+startshape RING
+
+rule RING {
+  /$Count*{rz 360} BEAD {}
+}
+
+rule BEAD {
+  BALL {x 1.4 s .18}
+}
+```
+
+</Tab>
+<Tab value="Three.js">
+
+In a JavaScript module with `three` installed, call `addRing(scene)` with
+an existing `THREE.Scene`. The meshes share one
+[SphereGeometry](https://threejs.org/docs/pages/SphereGeometry.html)
+and one material.
+
+```js title="three-ring.js"
+import * as THREE from 'three';
+
+export function addRing(scene, count = 12) {
+  const shape = new THREE.SphereGeometry(0.18);
+  const material = new THREE.MeshStandardMaterial();
+
+  for (let i = 0; i < count; i++) {
+    const a = i * 2 * Math.PI / count;
+    const bead = new THREE.Mesh(shape, material);
+    bead.position.set(1.4 * Math.cos(a), 1.4 * Math.sin(a), 0);
+    scene.add(bead);
+  }
+}
+```
+
+</Tab>
+<Tab value="Babylon.js">
+
+In a JavaScript module with `@babylonjs/core` installed, call
+`addRing(scene)` with an existing Babylon.js `Scene`. The first bead
+supplies the geometry for the remaining instances.
+[CreateSphere](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/set/sphere)
+takes a diameter, so the value here is 0.36.
+
+```js title="babylon-ring.js"
+import { MeshBuilder } from '@babylonjs/core';
+
+export function addRing(scene, count = 12) {
+  const first = MeshBuilder.CreateSphere('bead', { diameter: 0.36 }, scene);
+
+  for (let i = 0; i < count; i++) {
+    const a = i * 2 * Math.PI / count;
+    const bead = i === 0 ? first : first.createInstance('bead' + i);
+    bead.position.set(1.4 * Math.cos(a), 1.4 * Math.sin(a), 0);
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+**Try the edit.** Set `Count` to 24 in the playground, or call
+`addRing(scene, 24)` in a fresh scene. The spacing drops to 15° in all
+three versions. MDG rotates the frame before placing a bead. The two
+JavaScript examples compute each center directly. You can also use
+parent transforms in either JavaScript engine.
+
+The [quickstart](/docs/quickstart) builds the same ring with a camera,
+lighting and presets for changing the radius.
+
+## Choosing a tool
+
+- **For a family of related models**, try modeler.js when a few rules and
+  parameters describe the variations. For a dimensioned part with holes
+  and cutouts, try OpenSCAD.
+- **For a browser application**, Three.js is a good starting point when you
+  want to assemble the rendering and application logic yourself. Babylon.js
+  is a good fit when you want a ready-made first-person camera with input
+  and collision handling. In a [modeler.js game](/docs/games), the host
+  typically owns movement, collision checks and scoring.
+- **For a visual composition**, try Spline if you prefer to position objects
+  directly and preview interactions in an editor. For a recursive 2D
+  illustration, Context Free lets you work entirely in shape rules.
+
+## Using them together
+
+You can keep MDG as the editable source while another engine runs the
+application. Choose the point at which the model should become triangles.
+
+- **At build time**, [export a GLB](/docs/guides/glb) and import it into the
+  application. The file captures one pose. Keep the MDG and its resources
+  to regenerate the asset. Rules, animation tracks and live parameters
+  stay in the source.
+- **At runtime**, use [`compileGeometry()`](/docs/reference/api) to build
+  a snapshot without a canvas, or `view.getGeometry()` to read the current
+  pose. When copying positions into a mesh that expects XYZ triples, take
+  the first three components of each four-component position. Check axis
+  conventions and triangle winding in the receiving engine.
+
+For example, a forest editor could regenerate a tree when the author
+changes a branching parameter. A game with a fixed forest could load
+the exported trees once.

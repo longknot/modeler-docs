@@ -6,6 +6,7 @@ import { launchTestBrowser, withCleanup } from "./browser-session.mjs";
 import { playMoonhop } from "./game-browser.mjs";
 
 const practicalRoutes = [
+  "/docs/comparison/",
   "/docs/games/",
   ...["world", "simulation", "rendering", "controls", "testing"].map(
     (name) => `/docs/games/${name}/`,
@@ -104,6 +105,16 @@ await withCleanup(
       assert.equal(response.status(), 200);
       assert.ok((await page.title()).endsWith(" · modeler.js"));
       await assertProjectLinks(page);
+      if (route === "/docs/comparison/") {
+        for (const [name, code] of [
+          ["Three.js", "SphereGeometry"],
+          ["Babylon.js", "CreateSphere"],
+          ["MDG", "BALL"],
+        ]) {
+          await page.getByRole("tab", { name, exact: true }).click();
+          await page.getByRole("tabpanel").filter({ hasText: code }).waitFor();
+        }
+      }
       if (route === "/docs/reference/api/") {
         const { engineVersion } = JSON.parse(
           await readFile("generated/sources.json", "utf8"),
@@ -196,6 +207,7 @@ await withCleanup(
       ["VS Code", "/docs/guides/vscode", /Work in VS Code/],
       ["Kustvind", "/docs/motion/walking-leg", /Build a walking leg/],
       ["Moonhop", "/docs/games/", /Build your first game/],
+      ["Babylon.js", "/docs/comparison", /How modeler.js compares/],
     ]) {
       await page.keyboard.press("Control+k");
       const search = page.getByRole("combobox", {
@@ -302,7 +314,7 @@ await withCleanup(
     }
     await playMoonhop(session, server);
     console.log(
-      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R004] [DOC-R007] [DOC-R008] [DOC-R010] [DOC-R017] static routes, API version, search (GLYPHS/VS Code/Kustvind), keyboard, light/dark and 390/1440px navigation. No page errors, missing assets or external requests.",
+      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R004] [DOC-R007] [DOC-R008] [DOC-R010] [DOC-R017] [DOC-R020] [DOC-R021] static routes, API version, comparison tabs, search (GLYPHS/VS Code/Kustvind/Moonhop/Babylon.js), keyboard, light/dark and 390/1440px navigation. No page errors, missing assets or external requests.",
     );
   },
   async () =>

@@ -6,6 +6,29 @@ import { test } from "node:test";
 import { exampleRoot, sourceRoot as root } from "../scripts/engines.mjs";
 import { sourceMetadata } from "../scripts/source-metadata.mjs";
 
+test("[DOC-R020] comparison connects six workflows to the quickstart and export guides", async () => {
+  const { pages } = JSON.parse(
+    await readFile("content/docs/meta.json", "utf8"),
+  );
+  assert.deepEqual(pages.slice(0, 3), ["index", "comparison", "quickstart"]);
+  const text = await readFile("content/docs/comparison.mdx", "utf8");
+  for (const term of [
+    "modeler.js",
+    "Three.js",
+    "Babylon.js",
+    "Spline",
+    "OpenSCAD",
+    "Context Free",
+    "AI",
+    "GLB",
+    "compileGeometry",
+    "getGeometry",
+    "/docs/quickstart",
+    "/docs/guides/glb",
+  ])
+    assert.ok(text.includes(term), term);
+});
+
 test("[DOC-R006] catalogue preserves canonical metadata and exact Markdown bytes", async () => {
   const { documents } = JSON.parse(
     await readFile("generated/sources.json", "utf8"),

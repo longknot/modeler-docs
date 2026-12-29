@@ -1,4 +1,31 @@
-# Documentation handover — 2026-12-29
+# Documentation handover — 2026-12-30
+
+## Choosing a tool
+
+DOC-R020–021 add “How modeler.js compares” at `/docs/comparison/` between
+the introduction and quickstart. The page compares six authoring workflows
+and reuses the quickstart ring so readers can try the same edit in three
+languages and libraries. Deploy the docs before the new modeler-website
+homepage link. No push or deployment.
+
+The automated checks compile the MDG, verify the default ring geometry and
+syntax-check the JavaScript modules. For an independent check, I extracted
+the examples from the page and ran them with modeler.js 0.5.0, Three.js
+0.188.0 and Babylon.js Core 9.40.0 in a temporary directory. A Three.js
+Scene and Babylon.js Scene with NullEngine both produced the expected mesh
+counts and centers for 12 and 24 beads. In all three examples every vertex
+was within 0.00001 of the expected sphere radius of 0.18 around its assigned
+center on the 1.4 ring. This checks placement and size only. Neither external
+engine is a dependency of the site.
+
+At the root mount, `npm run check` passed all 21 tests and 21 requirements,
+36 HTML pages, 2,327 local links and assets and 160 source snapshots.
+Chromium with SwiftShader passed the browser suite including comparison
+tabs, search for Babylon.js and desktop and mobile layouts. The first run
+timed out on the existing theme toggle. The full rerun passed unchanged.
+The website passed all five tests and its browser suite. The library check
+passed with 1,477 tests passing and 21 skipped. Independent specification
+and conformance reviews passed.
 
 ## Game development
 
