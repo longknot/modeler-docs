@@ -17,7 +17,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     env:
-      NEXT_PUBLIC_BASE_PATH: ${{ vars.DOCS_BASE_PATH || '/modeler-docs' }}
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.DOCS_BASE_PATH || '/' }}
     steps:
       - name: Check out documentation
         uses: actions/checkout@v6

@@ -68,7 +68,7 @@ test("[DOC-R012] validates locked sibling checkouts and selected static export b
   assert.equal(job["runs-on"], "ubuntu-24.04");
   assert.equal(
     job.env.NEXT_PUBLIC_BASE_PATH,
-    `\${{ vars.DOCS_BASE_PATH || '/modeler-docs' }}`,
+    `\${{ vars.DOCS_BASE_PATH || '/' }}`,
   );
   const steps = job.steps;
   const checkouts = steps.filter((s) =>
@@ -151,6 +151,7 @@ test("[DOC-R014] documents project/root setup, canonical revision and owner acti
     "git clone https://github.com/longknot/modeler.git modeler-v2",
     "git clone https://github.com/longknot/modeler-docs.git modeler-docs",
     "Node.js 24",
+    "https://docs.modelerjs.org/",
     "DOCS_BASE_PATH",
     "NEXT_PUBLIC_BASE_PATH",
     "MODELER_REF",

@@ -18,9 +18,12 @@ const practicalRoutes = [
 const server = await staticServer();
 let session;
 async function assertProjectLinks(page) {
+  assert.ok((await page.locator(".brand:visible").count()) > 0);
+  for (const label of await page.locator(".brand").allTextContents())
+    assert.equal(label.trim(), "modeler.js");
   for (const [name, href] of [
     ["GitHub", "https://github.com/longknot/modeler"],
-    ["Playground", "https://modeler.longknot.com/"],
+    ["Playground", "https://playground.modelerjs.org/"],
   ]) {
     const links = page.getByRole("link", { name, exact: true });
     const visible = [];
@@ -63,6 +66,11 @@ await withCleanup(
     });
     await page.goto(`${server.url}/`);
     await page.getByRole("heading", { name: /Small rules/ }).waitFor();
+    assert.ok((await page.title()).startsWith("modeler.js —"));
+    assert.match(
+      await page.locator(".home-footer").textContent(),
+      /modeler\.js documentation/,
+    );
     await assertProjectLinks(page);
     await page.screenshot({
       path: "/tmp/modeler-docs-home-desktop.png",
@@ -89,7 +97,7 @@ await withCleanup(
     ]) {
       const response = await page.goto(server.url + route);
       assert.equal(response.status(), 200);
-      assert.ok((await page.title()).includes("Modeler v2"));
+      assert.ok((await page.title()).endsWith(" · modeler.js"));
       await assertProjectLinks(page);
       assert.equal(
         await page.evaluate(

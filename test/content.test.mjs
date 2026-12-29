@@ -89,7 +89,7 @@ test("[DOC-R006] preserves proposal statuses and absent ADR dates without normal
 test("[DOC-R004] [DOC-R015] [DOC-R016] guides connect the playground, motion and package workflows", async () => {
   const page = (name) => readFile(`content/docs/${name}.mdx`, "utf8");
   const quick = await page("quickstart");
-  assert.match(quick, /https:\/\/modeler\.longknot\.com\//);
+  assert.match(quick, /https:\/\/playground\.modelerjs\.org\//);
   assert.ok(quick.includes("cd ../modeler-playground"));
   const api = await page("reference/api");
   const pkg = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
@@ -117,13 +117,13 @@ test("[DOC-R004] [DOC-R015] [DOC-R016] guides connect the playground, motion and
   const leg = await page("motion/walking-leg");
   assert.ok(
     leg.includes(
-      "https://modeler.longknot.com/?sample=mechanical/kustvind.mdg",
+      "https://playground.modelerjs.org/?sample=mechanical/kustvind.mdg",
     ),
   );
   const tide = await page("guides/tide-pool");
   assert.ok(
     tide.includes(
-      "https://modeler.longknot.com/?sample=nature/hidden-tide-pool.mdg",
+      "https://playground.modelerjs.org/?sample=nature/hidden-tide-pool.mdg",
     ),
   );
   for (const rule of ["SWELL", "SCUTTLE", "STEP"])

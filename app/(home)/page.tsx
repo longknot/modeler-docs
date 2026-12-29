@@ -1,6 +1,8 @@
 import { ArrowRight, BookOpen, Braces, Layers3, Terminal } from "lucide-react";
 import Link from "next/link";
 
+import { appName } from "@/lib/shared";
+
 const code = `param float radius = 1 [.1, 2]\nstartshape MAIN\n\nrule MAIN {\n  R .9 G .65 B .2\n  BALL { s $radius }\n}`;
 const cards = [
   {
@@ -59,7 +61,7 @@ export default function Home() {
               <i />
             </span>
             <span>first-model.mdg</span>
-            <span className="code-label">MODELER</span>
+            <span className="code-label">MDG</span>
           </div>
           <pre>
             <code>{code}</code>
@@ -102,7 +104,7 @@ export default function Home() {
         </Link>
       </section>
       <footer className="home-footer">
-        <span>Modeler v2 documentation</span>
+        <span>{appName} documentation</span>
         <span>Guides, examples and the specification behind them.</span>
       </footer>
     </main>

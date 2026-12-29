@@ -1,4 +1,4 @@
-# Modeler v2 documentation
+# modeler.js documentation
 
 A separate Fumadocs + Next.js documentation application. The site builds to plain
 static files, with local browser-side search and no application server, API key,
@@ -71,7 +71,7 @@ static files, never a Next.js server. Tutorial rendering is not run in CI.
 
 Push matching library updates first, then commit/push this repository. In
 **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**.
-The default project site is https://longknot.github.io/modeler-docs/.
+Set the Pages custom domain to `docs.modelerjs.org` to serve https://docs.modelerjs.org/.
 After workflow changes, start a new main workflow run (or push main); rerunning an
 old failed run retains the old workflow commit. PRs and non-main manual runs
 validate without publishing. Only the deployment job has Pages write permissions.
@@ -81,7 +81,7 @@ Repository variables under **Settings → Secrets and variables → Actions → 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `DOCS_BASE_PATH` | `/modeler-docs` | Project path. Set `/` for a custom domain serving the site root. |
+| `DOCS_BASE_PATH` | `/` | Custom-domain root. Set `/modeler-docs` only for project-path hosting. |
 | `MODELER_REF` | `main` | Canonical library revision. Pin a commit/tag matching the checked-in tutorial render provenance for reproducible builds. |
 
 `NEXT_PUBLIC_BASE_PATH` is the corresponding local build setting. Root hosting is
@@ -95,7 +95,7 @@ NEXT_PUBLIC_BASE_PATH=/modeler-docs npm start
 ```
 
 Open the printed URL ending in `/modeler-docs/`. For custom-domain/root builds,
-use `NEXT_PUBLIC_BASE_PATH=/` in these commands and set `DOCS_BASE_PATH=/` on GitHub.
+use `NEXT_PUBLIC_BASE_PATH=/` in these commands and clear any old project-path override on GitHub.
 Configure the custom domain and DNS in GitHub/DNS settings. Existing Next links,
 search, tutorial images/downloads and source snapshots respect the chosen mount.
 

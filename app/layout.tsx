@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Provider } from "@/components/provider";
 import { withBasePath } from "@/lib/base-path.mjs";
+import { appName } from "@/lib/shared";
 import "./global.css";
 export const metadata: Metadata = {
   title: {
-    default: "Modeler v2 — procedural 3D, written as rules",
-    template: "%s · Modeler v2",
+    default: `${appName} — procedural 3D, written as rules`,
+    template: `%s · ${appName}`,
   },
-  description:
-    "Learn the Modeler v2 language, line profiles, local fonts, renderers and VS Code workflow.",
+  description: `Learn the ${appName} language, line profiles, local fonts, renderers and VS Code workflow.`,
   icons: { icon: withBasePath("/favicon.svg") },
 };
 export default function Layout({ children }: LayoutProps<"/">) {

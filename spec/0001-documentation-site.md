@@ -4,7 +4,7 @@ title: Initial Modeler v2 Documentation Site
 status: Verified
 owners: [core]
 created: 2026-11-29
-updated: 2026-12-19
+updated: 2026-12-29
 ---
 
 # Initial Modeler v2 Documentation Site
@@ -42,9 +42,11 @@ Authoring requires the sibling engine checkout; published out/ is independent.
 - **DOC-R002** (MUST) The site MUST provide readable navigation, table of contents,
   descriptive page metadata, keyboard-accessible links/search/theme controls,
   light/dark themes and layouts without horizontal page overflow at390/1440px.
+  The shared wordmark, page titles and home footer MUST use `modeler.js`
+  without a version badge. Preserve API identifiers and editor command names.
   Shared navigation MUST expose external links labeled GitHub to
   https://github.com/longknot/modeler and Playground to
-  https://modeler.longknot.com/, on the home and documentation layouts, including
+  https://playground.modelerjs.org/, on the home and documentation layouts, including
   mobile navigation. These links MUST NOT require external requests until activated.
 
 - **DOC-R003** (MUST) Fumadocs search MUST use a generated local static index and
@@ -104,7 +106,7 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   downloadable source/font availability. No embedded live renderer is added.
 
 - **DOC-R011** (MUST) Static exports MUST work with an empty base path (root/custom-domain hosting) or /modeler-docs (project Pages hosting), selected at build time by NEXT_PUBLIC_BASE_PATH. Internal navigation, local search requests/results, tutorial images/source/font downloads, favicon and canonical Markdown links MUST remain within the selected mount, without broken same-origin requests. Invalid base paths MUST fail explicitly. Local root behavior and existing content/metadata/example checks MUST be preserved.
-- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is /modeler-docs; DOCS_BASE_PATH repository variable / selects root/custom-domain hosting. MODELER_REF selects a matching canonical revision, default main. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
+- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is / for https://docs.modelerjs.org/. DOCS_BASE_PATH may select /modeler-docs for project hosting. MODELER_REF selects a matching canonical revision, default main. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
 - **DOC-R013** (MUST) A separate Pages deployment job MUST depend on successful validation and publish only main push/manual runs, using github-pages environment and pages:write/id-token:write permissions confined to that job. PR and non-main manual runs MUST NOT deploy. Actions MUST use Node24-based versions, including the Pages artifact uploader's underlying JavaScript action.
 - **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, MODELER_REF pinning and render-provenance compatibility, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
 - **DOC-R015** (MUST) A motion guide series MUST teach timed and indexed sampling,
@@ -210,6 +212,11 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-29 — Approved after self-review of the owner’s domain migration. DOC-R002 and DOC-R012 use the dedicated playground and documentation domains. Build at the root by default and retain opt-in project hosting.
+
+- 2026-12-29 — Approved DOC-R002 branding amendment at the owner's request.
+  Use modeler.js consistently across both layouts and page metadata.
 
 - 2026-12-19 — Proposed DOC-R004 update and DOC-R015–016 for the current
   playground, package, motion and integration guides. Keep publication statements

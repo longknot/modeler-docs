@@ -9,7 +9,7 @@ export default defineConfig({
           ...mdg,
           repository: {},
           name: "mdg",
-          displayName: "Modeler v2",
+          displayName: "modeler.js",
           aliases: [],
         } as LanguageRegistration,
         "typescript",

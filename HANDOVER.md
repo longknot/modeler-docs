@@ -1,4 +1,24 @@
-# Documentation handover — 2026-12-28
+# Documentation handover — 2026-12-29
+
+## Domain migration
+
+The site targets https://docs.modelerjs.org/ with playground links under
+https://playground.modelerjs.org/. CI now defaults to the root. Clear any
+old DOCS_BASE_PATH override or set it to `/` when switching the Pages domain.
+Do not publish the cross-links until both hosts have working HTTPS.
+With the pinned a536e67 build, npm run check and the Chromium browser suite
+passed at both `/modeler-docs` and `/`. No remote settings changed.
+
+## modeler.js branding
+
+DOC-R002 now covers the shared wordmark, page titles and footer. Kept the
+cube, navigation, routes, API identifiers and editor command names.
+With MODELER_ROOT set to a temporary build of a536e67, npm run check passed
+16 tests, 16/16 requirements, 28 HTML pages and 1,746 local links and assets.
+MODELER_BROWSER=swiftshader npm run test:browser passed at 390 and 1440px,
+including brand assertions on both layouts. No publication.
+
+## Earlier handover — 2026-12-28
 
 ## Standalone modeler.js example
 

@@ -1,4 +1,5 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import { appName } from "@/lib/shared";
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
@@ -18,9 +19,7 @@ export function baseOptions(): BaseLayoutProps {
               strokeWidth="1.5"
             />
           </svg>
-          <span>
-            modeler<span className="brand-version">v2</span>
-          </span>
+          <span>{appName}</span>
         </span>
       ),
     },
@@ -31,7 +30,7 @@ export function baseOptions(): BaseLayoutProps {
       { text: "VS Code", url: "/docs/guides/vscode" },
       {
         text: "Playground",
-        url: "https://modeler.longknot.com/",
+        url: "https://playground.modelerjs.org/",
         external: true,
       },
       {
