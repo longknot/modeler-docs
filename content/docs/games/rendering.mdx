@@ -1,0 +1,62 @@
+---
+title: Animate the rabbit
+description: Drive a jump with live parameters, tune its arc and group view updates when a frame also changes the timeline.
+---
+
+The level stays the same during a hop. Compile the pond once and send
+the rabbit's changing pose to the view. In `rule POND`, find
+`BUNNY["rabbit"] {x $X z $Z y $Lift ry $Turn}`. The four values are
+declared with `param live float` near the top of the MDG source.
+
+## Draw one pose
+
+The `draw()` function uses the world positions read from the anchors.
+The current pad doubles as the destination when there is no active jump.
+
+```js
+const [x,,z] = player.position;
+const [tx,,tz] = (target || player).position;
+const pose = { X:x+(tx-x)*progress, Z:z+(tz-z)*progress,
+  Lift:2.4*progress*(1-progress), Turn:turn };
+stars.forEach((pad,i) => pose['Gem'+i] = collected.has(pad) ? -2 : 0);
+view.setLiveParams(pose);
+```
+
+`X` and `Z` interpolate in a straight line. The height term starts at
+zero, peaks at **0.6** halfway through, and returns to zero on landing.
+Each `Gem` parameter moves a collected star below the water.
+
+**Try a higher jump.** Change `2.4` to `3.6`. The new peak is 0.9,
+within the declared `Lift` range of 0 to 1. Compare the arc between
+the same two pads.
+
+## Choose a clock
+
+In `tick(now)` the browser supplies a timestamp in milliseconds.
+Moonhop divides the elapsed time by 230 to advance one hop. It caps a
+single step at 60 ms so a slow frame can't skip the whole arc.
+Change the divisor to 460 to slow the hop. Resume resets the previous
+timestamp so paused time contributes nothing.
+
+## When to batch updates
+
+Moonhop already sends every live value in one call. It uses
+`view.batch()` during resize because the canvas size and field of view
+change together.
+
+If you add a [timed track](/docs/motion/tracks) for a moving bridge,
+put the pose update and timeline sample in the same batch. In this
+extension, `elapsedSeconds` is the game clock in **seconds**.
+
+```js title="Optional extension with a timed track"
+view.batch(() => {
+  view.setLiveParams(pose);
+  view.seek(elapsedSeconds);
+});
+```
+
+This lets the view draw the final combination once. A bridge that keeps
+moving while the rabbit rests needs its own reason to request the next
+frame. The original pond can sleep between hops.
+
+Next, [connect the keyboard and touch controls](/docs/games/controls).

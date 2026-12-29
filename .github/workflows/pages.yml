@@ -25,21 +25,26 @@ jobs:
           path: modeler-docs
           persist-credentials: false
 
-      - name: Check out library
-        uses: actions/checkout@v6
-        with:
-          repository: longknot/modeler
-          ref: ${{ vars.MODELER_REF || 'a536e67b87e812a6a6e40bf7f4469180d36adbde' }}
-          path: modeler-v2
-          persist-credentials: false
-
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            modeler-v2/package-lock.json
-            modeler-docs/package-lock.json
+          cache-dependency-path: modeler-docs/package-lock.json
+
+      - name: Select Modeler release and catalogue source
+        id: modeler
+        working-directory: modeler-docs
+        env:
+          MODELER_REF: ${{ vars.MODELER_REF }}
+        run: node scripts/select-source.mjs
+
+      - name: Check out library
+        uses: actions/checkout@v6
+        with:
+          repository: longknot/modeler
+          ref: ${{ steps.modeler.outputs.ref }}
+          path: modeler-v2
+          persist-credentials: false
 
       - name: Install library dependencies
         run: npm ci
@@ -54,6 +59,8 @@ jobs:
         working-directory: modeler-v2
 
       - name: Check documentation
+        env:
+          MODELER_VERSION: ${{ steps.modeler.outputs.version }}
         run: npm run check
         working-directory: modeler-docs
 

@@ -3,13 +3,17 @@ title: JavaScript API
 description: Install @longknot/modeler, embed a canvas with orbit controls, update parameters and choose a rendering backend.
 ---
 
+import { VerifiedVersion } from '@/components/verified-version';
+
+<VerifiedVersion />
+
 ## Install the package
 
-These examples target [@longknot/modeler 0.2.2](https://www.npmjs.com/package/@longknot/modeler/v/0.2.2).
-Use a browser project with ES module support, such as a Vite application.
+Install [@longknot/modeler](https://www.npmjs.com/package/@longknot/modeler)
+in a browser project with ES module support, such as a Vite application.
 
 ```bash
-npm install @longknot/modeler@0.2.2
+npm install @longknot/modeler
 ```
 
 | Import path | Use it for |
@@ -76,10 +80,8 @@ one second here. Use `view.exportSTL()` for binary triangles,
 
 ## Use a standalone HTML file
 
-Copy `node_modules/@longknot/modeler/dist/modeler.js` beside this HTML file
-if your package includes it. For the 0.2.2 package used in this guide,
-copy `dist/modeler.umd.js` from the package and name the local copy `modeler.js`.
-The classic script exposes `Modeler` on the page. This example needs no bundler.
+Save this example as `index.html`. The classic script loads from jsDelivr
+and exposes `Modeler` on the page. This example needs no bundler.
 
 ```html title="index.html"
 <!doctype html>
@@ -87,7 +89,7 @@ The classic script exposes `Modeler` on the page. This example needs no bundler.
 <meta charset="utf-8">
 <title>Modeler orbit</title>
 <canvas id="scene" width="480" height="480"></canvas>
-<script src="./modeler.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@longknot/modeler@latest/dist/modeler.js"></script>
 <script>
   const canvas = document.querySelector('#scene');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing canvas');
@@ -104,9 +106,10 @@ The classic script exposes `Modeler` on the page. This example needs no bundler.
 </html>
 ```
 
-To load the same version from a CDN, change the script source to the
-[pinned jsDelivr bundle](https://cdn.jsdelivr.net/npm/@longknot/modeler@0.2.2/dist/modeler.umd.js).
-The local file keeps the example usable offline.
+`@latest` follows new releases. For reproducible results, replace `latest`
+with an exact npm version that includes `modeler.js`. To work offline, copy
+`node_modules/@longknot/modeler/dist/modeler.js` beside `index.html` and
+change the script source to `./modeler.js`.
 
 ## Choose a backend
 

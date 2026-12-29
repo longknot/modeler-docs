@@ -1,0 +1,59 @@
+---
+title: Build your first game
+description: Play Moonhop and change its level in one offline HTML file. Use JavaScript for the game rules and modeler.js for the 3D pond.
+---
+
+import Image from "next/image";
+import { withBasePath } from "@/lib/base-path.mjs";
+
+Hop across a pond and collect three stars. Your first change will be to
+build a shortcut with a single character.
+
+<div className="not-prose my-5 overflow-hidden rounded-xl border border-fd-border">
+  <DocumentLink href="/games/moonhop.html" aria-label="Play Moonhop" className="group block bg-[#102e40]">
+    <Image src={withBasePath('/tutorials/moonhop.png')} alt="A rabbit on the bottom lily pad, facing a gap in the path to three stars." width={800} height={480} className="w-full" priority />
+    <span className="block bg-[#18485b] px-4 py-3 text-center font-semibold text-white group-hover:bg-[#206078]">▶ Play Moonhop</span>
+  </DocumentLink>
+</div>
+
+<DocumentLink href="/games/moonhop.html" download className="tutorial-download">Download moonhop.html</DocumentLink> · Includes the game, editable source and modeler.js.
+
+## Open a shortcut
+
+1. Play the game in a browser with WebGPU or WebGL2. Press **Up** or tap
+   the ↑ button. Water blocks the first hop. Go left, then up to get around it.
+2. Open the downloaded HTML in a text editor. Find `const level` near
+   the top. Each string is one row, starting at the far bank.
+3. Replace the fourth row, `'.o.o.'`, with `'.ooo.'`. Save the file,
+   open it in your browser and try **Up** again. The rabbit can now hop
+   straight ahead.
+
+```js
+const level = [
+  'oo*oo',
+  'o.o.o',
+  '*ooo*',
+  '.o.o.',
+  'ooSoo'
+];
+```
+
+**Restart** resets the current board. Reload the file to pick up source
+changes. Restore the original row for the remaining lessons.
+
+## Find your way around the file
+
+The first script contains the level, the MDG rules inside `const source`
+and the JavaScript that runs the game. The long script at the end is the
+bundled engine. Leave that part intact. No package install or server is
+required.
+
+| Lesson | What you'll change or check |
+| --- | --- |
+| [Build the pond](/docs/games/world) | Use the same placements for drawing and landing |
+| [Decide where to hop](/docs/games/simulation) | Block water and collect a star once |
+| [Animate the rabbit](/docs/games/rendering) | Change the height and duration of a hop |
+| [Add controls](/docs/games/controls) | Turn key presses and taps into the same move |
+| [Test and optimize](/docs/games/testing) | Play a repeatable route and inspect idle work |
+
+Next, [build the pond from one level map](/docs/games/world).

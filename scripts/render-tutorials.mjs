@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { launchTestBrowser, withCleanup } from "../test/browser-session.mjs";
 import { engineIdentity } from "./engine-identity.mjs";
+import { exampleRoot as root } from "./engines.mjs";
 
-const root = resolve(process.env.MODELER_ROOT ?? "../modeler-v2");
 const chapters = JSON.parse(await readFile("lib/tutorials.json", "utf8"));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const lights = [

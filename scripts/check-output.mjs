@@ -52,6 +52,11 @@ for (const file of files) {
 }
 assert.ok(files.some((f) => f.endsWith("/docs/guides/fonts/index.html")));
 const source = JSON.parse(await readFile("generated/sources.json", "utf8"));
+const api = await readFile("out/docs/reference/api/index.html", "utf8");
+assert.ok(
+  api.includes(`Examples verified with modeler.js ${source.engineVersion}`),
+  "[DOC-R004] API reference must display the tested version",
+);
 for (const entry of source.documents)
   assert.deepEqual(
     await readFile(`public${entry.url}`),

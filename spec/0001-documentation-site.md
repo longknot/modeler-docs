@@ -62,12 +62,17 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   MUST match their current Verified specs.
   The quickstart MUST include the hosted playground and current sibling setup.
   The API guide MUST use the canonical package name and list its public package.json export paths.
-  Installation instructions may target a version confirmed in the npm registry.
+  Installation MUST use the unversioned package name and show the latest
+  jsDelivr classic script with an offline alternative. The API page MUST
+  display the exact modeler.js version used for example validation.
 - **DOC-R005** (MUST) Every fenced mdg example MUST be a complete, deterministic
   v2 program and pass actual parse/lower/evaluate/geometry checks with a fixed
   seed; glyph examples use a supplied synthetic local font fixture in tests.
   Tests MUST reference DOC requirement IDs. API snippets MUST typecheck against
-  current public declarations. No external code example CDN dependency.
+  the selected engine's public declarations. Resolve npm latest once per
+  build by default. All example checks MUST share that exact distribution,
+  independently of catalogue and image versions. Published pages and
+  example validation MUST NOT fetch remote scripts at runtime.
 - **DOC-R006** (MUST) Build/dev preparation MUST generate a specification/ADR
   catalogue from the canonical sibling modeler-v2 files, preserving IDs, titles,
   status and available dates. Specs use YAML frontmatter; ADRs use heading and
@@ -101,14 +106,16 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   Raster previews use documented host lights; the last image MUST use the actual
   WebGPU path tracer. Material/path-tracing distinctions MUST be explicit.
 - **DOC-R010** (MUST) Tutorial downloads MUST pass seeded engine compilation and
-  geometry checks; image/source manifest integrity MUST fail on unrendered changes.
+  geometry checks. Verify the recorded engine version and distribution hash
+  against that exact npm release or an explicitly supplied render build.
+  Image/source manifest integrity MUST fail on unrendered changes.
   Actual static-browser tests MUST verify chapter navigation, loaded images and
   downloadable source/font availability. No embedded live renderer is added.
 
 - **DOC-R011** (MUST) Static exports MUST work with an empty base path (root/custom-domain hosting) or /modeler-docs (project Pages hosting), selected at build time by NEXT_PUBLIC_BASE_PATH. Internal navigation, local search requests/results, tutorial images/source/font downloads, favicon and canonical Markdown links MUST remain within the selected mount, without broken same-origin requests. Invalid base paths MUST fail explicitly. Local root behavior and existing content/metadata/example checks MUST be preserved.
-- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is / for https://docs.modelerjs.org/. DOCS_BASE_PATH may select /modeler-docs for project hosting. MODELER_REF may override the canonical revision. The default MUST match the committed tutorial images (0.2.2 at a536e67b87e812a6a6e40bf7f4469180d36adbde). Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
+- **DOC-R012** (MUST) A GitHub Actions validation job MUST run on main pushes, pull requests and manual runs, check out modeler-docs and its canonical modeler-v2 sibling, install both lockfiles on Node24, check/build the engine and run the complete docs check plus actual static-browser tests on ubuntu-24.04 with explicit software rendering. It MUST build the selected base and upload only out/ after successful validation. Default repository base is / for https://docs.modelerjs.org/. DOCS_BASE_PATH may select /modeler-docs for project hosting. Use a matching release tag (vX.Y.Z then X.Y.Z) for the catalogue when available, otherwise main. A failed tag lookup MUST fail validation. An explicit MODELER_REF MUST select that checkout for both the catalogue and example tests. Routine CI MUST NOT regenerate committed tutorial images or need native GPU hardware.
 - **DOC-R013** (MUST) A separate Pages deployment job MUST depend on successful validation and publish only main push/manual runs, using github-pages environment and pages:write/id-token:write permissions confined to that job. PR and non-main manual runs MUST NOT deploy. Actions MUST use Node24-based versions, including the Pages artifact uploader's underlying JavaScript action.
-- **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, MODELER_REF pinning and render-provenance compatibility, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
+- **DOC-R014** (MUST) README instructions MUST describe sibling checkouts, Node24 local/CI usage, base selection, npm selection, MODELER_REF overrides and independent render verification, Pages Actions enablement and starting a new main workflow run after workflow changes. No remote settings or DNS are changed during preparation.
 - **DOC-R015** (MUST) A motion guide series MUST teach timed and indexed sampling,
   splines, inverse poses, component selection, projection and fixed-length connections.
   It MUST include runnable MDG examples of projection and a walking leg with
@@ -120,6 +127,20 @@ Authoring requires the sibling engine checkout; published out/ is independent.
   plugin, explain installation and selection, and offer a first prompt before
   the editable example. Readers MUST be able to follow the local examples without
   fetching the gallery, connecting to ChatGPT or loading remote scripts.
+- **DOC-R017** (MUST) A searchable Game development section linked from the
+  introduction MUST teach Moonhop in six connected lessons covering setup
+  and a playable edit, grid placement and named MDG anchors, legal moves
+  and scoring, live poses and when to batch a seek, keyboard and pointer
+  controls including touch, and repeatable gameplay and performance checks.
+- **DOC-R018** (MUST) The first lesson MUST link to the same static Moonhop
+  HTML for play and download under both mounts. The file MUST contain editable
+  game code and the selected classic engine bundle, work offline, and load
+  only on request. No game renderer runs in the guide.
+- **DOC-R019** (MUST) Moonhop MUST accept arrow keys, WASD, adjacent pad
+  clicks and touch buttons. Block water and ignore movement while moving,
+  paused or won. Count each of three stars once on landing, finish on the
+  third and reset progress on restart. Surface initialization failures in
+  the status area. Idle play MUST schedule no animation frames.
 
 ## Grammar and Interface
 
@@ -139,7 +160,8 @@ base-neutral so on-disk snapshot/hash checks keep their exact byte semantics.
 Guides are curated from Verified specs, source and tests. Render capability matrix
 separates WebGL2 raster, WebGPU raster and WebGPU path tracer, and notes that the
 VS Code first release offers raster only. No live renderer initializes on page
-load. Search works after static export without server query execution.
+load of a documentation page. The standalone game starts when opened.
+Search works after static export without server query execution.
 
 ## IR Mapping
 
@@ -164,6 +186,10 @@ Given an authored mdg example
 When tests compile it using the verified engine
 Then geometry is produced deterministically
 
+Given a new npm release with unchanged tutorial sources
+When docs validate examples with that release and images with the recorded build
+Then the API page shows the tested release and an incorrect render hash still fails
+
 Given a canonical spec marked Verified
 When docs preparation runs
 Then its displayed metadata and downloadable Markdown match the original
@@ -179,6 +205,14 @@ Then every pose compiles and produces nonempty finite geometry and the distinct 
 Given the practical guides in the static export
 When the reader looks up a gallery model or static export
 Then local explanations identify the motion rules and the geometry snapshot APIs
+
+Given the game lessons at either mount
+When a reader searches for Moonhop and downloads the playable file
+Then the same file runs offline and exposes the editable level
+
+Given the initial pond
+When the player tries water, pauses, resumes, revisits a star, collects all three and restarts
+Then only legal hops score, the game ends and restart restores the initial state
 ```
 
 ## Test Plan
@@ -188,7 +222,7 @@ Then local explanations identify the motion rules and the geometry snapshot APIs
 | DOC-R001 | test/site.test.mjs + static build inspection |
 | DOC-R002 | test/browser.mjs |
 | DOC-R003 | test/browser.mjs + test/site.test.mjs |
-| DOC-R004 | test/content.test.mjs + independent conformance review |
+| DOC-R004 | test/content.test.mjs, scripts/check-output.mjs, test/browser.mjs + independent conformance review |
 | DOC-R005 | test/examples.test.mjs + API snippet typecheck |
 | DOC-R006 | test/content.test.mjs |
 | DOC-R007 | scripts/traceability.mjs + test/site.test.mjs + test/browser.mjs |
@@ -201,6 +235,9 @@ Then local explanations identify the motion rules and the geometry snapshot APIs
 | DOC-R014 | test/deployment.test.mjs setup/documentation evidence; README and HANDOVER verification |
 | DOC-R015 | test/examples.test.mjs motion sampling and deterministic MDG checks, test/content.test.mjs motion topics |
 | DOC-R016 | test/content.test.mjs practical guides and links, test/examples.test.mjs API examples |
+| DOC-R017 | test/game.test.mjs lesson progression, test/browser.mjs search and layout |
+| DOC-R018 | test/game.test.mjs bundle identity, test/game-browser.mjs play and offline download |
+| DOC-R019 | test/game-browser.mjs input, blocked moves, scoring, pause, win, restart, idle and failed initialization |
 
 ## Parity Notes
 
@@ -214,6 +251,27 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-29 — Verified DOC-R017–019 at both mounts. All 19 tests and
+  19 requirements passed along with search, offline gameplay, layout and
+  rendering checks in Chromium. See HANDOVER.md for the tested environments.
+
+- 2026-12-29 — Implemented the six Moonhop lessons, the offline HTML build
+  and gameplay checks. The browser suite checks the rendered pond before
+  exercising the controls. Independent conformance review passed.
+
+- 2026-12-29 — Approved DOC-R017–019 after self-review and independent review.
+  Keep the guides static and give readers one playable, editable offline file.
+
+- 2026-12-29 — Verified release selection and API examples with npm 0.5.0,
+  historical tutorial provenance with 0.2.2, and both site mounts in Chromium.
+  Independent conformance review passed. See HANDOVER.md for the evidence.
+
+- 2026-12-29 — Approved the owner's release-independent docs workflow for
+  DOC-R004–005, DOC-R010 and DOC-R012/014. The API label describes the
+  checked examples. Preserve exact historical engine, font, source and PNG
+  evidence when a different package is selected for the examples. Explicit
+  tutorial refreshes use the selected example engine and record its identity.
 
 - 2026-12-29 — Approved DOC-R016 clarification for the owner's plugin link
   and installation walkthrough. Keep the playground route and runnable

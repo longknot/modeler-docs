@@ -9,7 +9,10 @@ export function DocumentLink(props: ComponentProps<"a">) {
   const { href, download } = props;
   if (
     href &&
-    (download || href.startsWith("/source/") || href.startsWith("/tutorials/"))
+    (download ||
+      href.startsWith("/games/") ||
+      href.startsWith("/source/") ||
+      href.startsWith("/tutorials/"))
   ) {
     return <a {...props} href={withBasePath(href)} />;
   }

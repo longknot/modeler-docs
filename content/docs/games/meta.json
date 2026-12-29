@@ -1,0 +1,4 @@
+{
+  "title": "Game development",
+  "pages": ["index", "world", "simulation", "rendering", "controls", "testing"]
+}

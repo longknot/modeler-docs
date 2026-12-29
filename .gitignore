@@ -8,3 +8,4 @@ public/source/
 next-env.d.ts
 .env*.local
 public/motion/
+public/games/

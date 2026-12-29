@@ -8,8 +8,10 @@ The quickstart opens the hosted playground. Guides cover reusable MDG rules,
 mechanisms, gallery scenes, ChatGPT, rendering, VS Code, npm integration and
 static GLB export. The site includes a quick reference, a canonical specification
 index and a five-part **orbital badge** tutorial.
-Every tutorial has complete downloadable `.mdg` source and an actual-engine reference
-image. The small supplied B/Q/space font is original synthetic fixture data.
+Every badge chapter has complete downloadable `.mdg` source and a rendered
+reference image. The B/Q/space font contains original synthetic outlines.
+The six **Game development** lessons use Moonhop, a playable 3D game that
+readers can download and edit offline.
 
 ## Run locally
 
@@ -17,8 +19,8 @@ Use Node.js 24 (selected by `.nvmrc` and CI). Keep the canonical `modeler-v2` ch
 Preparation reads specs/ADRs from that checkout; it never changes them. Set
 `MODELER_ROOT` to use another source location.
 
-Clone both repositories as siblings, then install/build the engine for the
-example/API checks:
+Clone both repositories as siblings. The default docs build uses the public
+npm registry for example code and the checkout for specs, ADRs and a test font.
 
 ```sh
 git clone https://github.com/longknot/modeler.git modeler-v2
@@ -28,18 +30,28 @@ git clone https://github.com/longknot/modeler-docs.git modeler-docs
 From their parent directory:
 
 ```sh
-cd modeler-v2
-git switch --detach a536e67b87e812a6a6e40bf7f4469180d36adbde
-npm ci
-npm run build
-cd ../modeler-docs
+cd modeler-docs
 npm ci
 npm run dev
 ```
 
 Development starts at `http://127.0.0.1:3000`. The terminal reports another port if
-3000 is already in use. The engine is not a browser runtime dependency of the site.
-The authored docs and reference images need no modeler instance to display.
+3000 is already in use. The authored guides and reference images need no
+modeler instance to display. Only the standalone game runs the engine.
+
+## Which version is checked?
+
+By default, each build resolves `@longknot/modeler@latest` once. The MDG
+examples, downloads, TypeScript snippets and API page version label all
+use that exact npm distribution. Build-time installs go under the ignored
+`generated/engines/` directory with lifecycle scripts disabled. A new npm
+release takes effect on the next build.
+
+To reproduce a published version, set `MODELER_VERSION` to an exact npm
+version. To work on unreleased changes, build the library in your checkout
+with `npm ci && npm run build`, then run `MODELER_VERSION=checkout npm run check`
+in modeler-docs. The checkout defaults to `../modeler-v2`. Set `MODELER_ROOT`
+to choose another source tree. Local builds never switch branches.
 
 ## Build and preview
 
@@ -83,7 +95,13 @@ Repository variables under **Settings → Secrets and variables → Actions → 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DOCS_BASE_PATH` | `/` | Custom-domain root. Set `/modeler-docs` only for project-path hosting. |
-| `MODELER_REF` | `a536e67b87e812a6a6e40bf7f4469180d36adbde` | Modeler 0.2.2, matching the committed tutorial images. Change alongside a verified image update. |
+| `MODELER_REF` | Unset | Override the catalogue and example engine together with a Git branch, tag or commit. Clear it to resume following npm. |
+
+With no override, CI resolves the npm version before checkout. It prefers a
+matching `vX.Y.Z` tag, then `X.Y.Z`, and uses `main` for the catalogue if
+neither exists. The catalogue can therefore include newer work. A registry
+or Git lookup error fails the job. The example tests still use the exact npm
+package when the catalogue comes from `main`.
 
 `NEXT_PUBLIC_BASE_PATH` is the corresponding local build setting. Root hosting is
 the local default; changing the path requires rebuilding. To reproduce the
@@ -100,10 +118,11 @@ use `NEXT_PUBLIC_BASE_PATH=/` in these commands and clear any old project-path o
 Configure the custom domain and DNS in GitHub/DNS settings. Existing Next links,
 search, tutorial images/downloads and source snapshots respect the chosen mount.
 
-Tutorial images identify the exact engine build used to render them. If changing
-`MODELER_REF` causes the render-provenance check to fail, regenerate the five real
-images with `npm run tutorials:render` against that built engine and commit the
-images/manifest together; retain the integrity checks. Normal builds need no GPU.
+Tutorial image verification reads the version from `public/tutorials/renders.json`
+and checks that release's engine fingerprint independently of the current
+examples. Set `MODELER_RENDER_ROOT` to an exact built engine directory when
+verifying images from a local build. Its version and hash must match.
+An ordinary library upgrade requires no image regeneration.
 For the browser job install Chromium with `npx playwright install --with-deps chromium`.
 The default workflow assumes the canonical repository is public.
 
@@ -131,7 +150,21 @@ them into the generated `public/motion/` folder for download. Use unique filenam
 and a matching `DocumentLink` with the download attribute. The checks compare
 the bytes, compile the examples and track the foot through a crank cycle.
 
-## Tutorial source and images
+## Game development
+
+Edit `content/docs/games/` and `examples/moonhop.html`. The latter adapts
+the modeler-games starter from modeler-plugin. Preparation replaces the
+`MODELER_BUNDLE` marker with the selected distribution's classic script.
+Both play and download use `public/games/moonhop.html`. The generated file
+needs no network connection. A checkout override must provide
+`dist/modeler.js`, named anchors, live parameters and view projection.
+
+The guide preview in `public/tutorials/moonhop.png` is a screenshot of the
+opening canvas at 800 × 480 CSS pixels, taken before the first move.
+Refresh it when the initial board changes. The Chromium suite checks visible
+pads and stars, keyboard and touch input, winning, restart and offline play.
+
+## Badge tutorial source and images
 
 Chapter order/settings are in `lib/tutorials.json`. Downloads, PNGs, the tutorial
 font and render provenance are in `public/tutorials`. The displayed complete code
@@ -144,8 +177,8 @@ Regenerate images explicitly:
 npm run tutorials:render
 ```
 
-This development-only command needs the built sibling engine and a usable browser
-GPU. It defaults to Windows Chrome/NVIDIA under WSL using the workspace's native
+This development-only command uses the selected example engine and needs a
+usable browser GPU. It defaults to Windows Chrome/NVIDIA under WSL using the workspace's native
 harness. It captures four raster steps with documented host lights and one actual
 WebGPU path-traced scene. It also captures the walking leg at each quarter turn.
 Source/font/image hashes, engine identity, backend, seed,
@@ -153,7 +186,9 @@ time, samples and browser/adapter are recorded in `public/tutorials/renders.json
 The reference font reproduces outlines; pixel identity across GPUs is not promised.
 
 Normal `dev`, `build` and `check` do not render anything or require a GPU. Update
-image/source metadata intentionally when refreshing the engine or tutorials.
+the images and manifest together when changing a depicted example or
+intentionally refreshing its appearance. Use a published release for
+committed captures so CI can reproduce the fingerprint from npm.
 
 ## Browser verification
 
@@ -175,8 +210,7 @@ launch Chrome itself.
 
 There are no embedded live 3D examples, complete generated API reference, accounts,
 telemetry or cloud services. Ray tracing is a documented engine/webapp feature;
-the initial VS Code extension remains raster-only. The integration guide targets the verified
-`@longknot/modeler@0.2.2` package. Examples use the sibling engine in CI.
+the initial VS Code extension remains raster-only.
 
 See `spec/0001-documentation-site.md`, `spec/TRACEABILITY.md` and `HANDOVER.md` for
 requirements and actual verification evidence.

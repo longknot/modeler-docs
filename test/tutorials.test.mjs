@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { test } from "node:test";
 import { engineIdentity } from "../scripts/engine-identity.mjs";
+import { renderRoot } from "../scripts/engines.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const chapters = JSON.parse(await readFile("lib/tutorials.json", "utf8"));
@@ -27,7 +27,7 @@ test("[DOC-R009] [DOC-R010] reference images match rendered source/font hashes a
   );
   assert.deepEqual(
     manifest.engine,
-    await engineIdentity(resolve(process.env.MODELER_ROOT ?? "../modeler-v2")),
+    await engineIdentity(await renderRoot(manifest.engine.version)),
   );
   assert.ok(manifest.browser);
   assert.ok(manifest.adapter);

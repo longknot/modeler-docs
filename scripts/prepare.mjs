@@ -1,8 +1,13 @@
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import {
+  sourceRoot as engineRoot,
+  exampleRoot,
+  prepareExamples,
+} from "./engines.mjs";
 import { sourceMetadata } from "./source-metadata.mjs";
-export const engineRoot = resolve(process.env.MODELER_ROOT ?? "../modeler-v2");
+
 try {
   await readFile(join(engineRoot, "spec/0000-conventions.md"));
 } catch {
@@ -10,9 +15,7 @@ try {
     "Canonical modeler-v2 checkout missing. Place it beside modeler-docs or set MODELER_ROOT.",
   );
 }
-const engine = JSON.parse(
-  await readFile(join(engineRoot, "package.json"), "utf8"),
-);
+const engineVersion = await prepareExamples();
 await mkdir("generated", { recursive: true });
 await rm("public/source", { recursive: true, force: true });
 const documents = [];
@@ -38,7 +41,7 @@ for (const kind of ["spec", "adr"]) {
 }
 await writeFile(
   "generated/sources.json",
-  `${JSON.stringify({ engineVersion: engine.version, documents }, null, 2)}\n`,
+  `${JSON.stringify({ engineVersion, documents }, null, 2)}\n`,
 );
 console.log(
   `Prepared ${documents.filter((d) => d.kind === "spec").length} specs and ${documents.filter((d) => d.kind === "adr").length} ADRs from canonical modeler-v2.`,
@@ -59,3 +62,20 @@ for (const file of await readdir(motion)) {
     await writeFile(join("public/motion", name), source);
   }
 }
+
+// Keep the editable game first and ship the exact tested engine for offline play.
+const game = await readFile("examples/moonhop.html", "utf8");
+const bundle = (
+  await readFile(join(exampleRoot, "dist/modeler.js"), "utf8")
+).replace(/\/\/# sourceMappingURL=[^\n]+\s*$/, "");
+if (/<\/script\b/i.test(bundle))
+  throw Error("Cannot inline this Modeler distribution safely");
+const notice = `modeler.js ${engineVersion} · MPL-2.0 · Source: https://github.com/longknot/modeler · https://mozilla.org/MPL/2.0/`;
+await mkdir("public/games", { recursive: true });
+await writeFile(
+  "public/games/moonhop.html",
+  game.replace(
+    "<!-- MODELER_BUNDLE -->",
+    () => `<!-- ${notice} -->\n<script>\n${bundle}\n</script>`,
+  ),
+);

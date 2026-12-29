@@ -1,0 +1,55 @@
+---
+title: Decide where to hop
+description: Check collisions against the level map, commit a move on landing and score each star once.
+---
+
+A pad is either reachable in one hop or it isn't. A rabbit partway
+through the air has an origin, a destination and a fraction of the
+distance traveled. Keeping those values separate lets you pause a jump
+without losing the landing spot.
+
+## Check the destination
+
+Look for `hop(direction)`. Each entry in `steps` supplies a column
+change, a row change and the angle the rabbit should face.
+
+```js
+function hop(direction) {
+  if (game.dataset.state !== 'ready') return;
+  const [dx,dz,angle] = steps[direction];
+  target = pads.find(p => p.x === player.x+dx && p.z === player.z+dz);
+  if (!target) return state('ready','Water ahead! Try another direction.');
+  turn = angle;
+  animate();
+}
+```
+
+At the start, **Up** asks for grid location (2, 3). The middle character
+of the fourth row is a dot, so the search finds no pad. The same check
+blocks a move off the board. The collision rule needs no triangle tests.
+
+## Commit the move on landing
+
+`animate()` sets the state to `moving`. A second input during a hop
+returns immediately. Each call to `tick(now)` advances `progress` until
+it reaches one. Only then does the rabbit own the target pad.
+
+```js
+player = target;
+target = null;
+progress = 0;
+if (stars.includes(player)) collected.add(player);
+```
+
+The `Set` named `collected` holds the original pad objects. Revisiting
+the same object leaves the size unchanged. Creating a fresh object with
+the same coordinates on each landing would break this property.
+
+## Trace a move
+
+From **Restart**, press **Left, Up, Up, Left**, waiting for each landing.
+The score should be **1 / 3**. Go right and left again. The star stays
+gone and the score stays at one. Once `collected.size` equals
+`stars.length`, the state becomes `won` and only Restart starts a new round.
+
+Next, [animate the rabbit between those two pads](/docs/games/rendering).

@@ -59,6 +59,31 @@ test("[DOC-R011] normalizes root/project mounts and prefixes assets exactly once
     assert.equal(withBasePath(href, "/modeler-docs"), href);
 });
 
+test("[DOC-R012] selects the catalogue independently of the example package", async () => {
+  const { selectSource } = await import("../scripts/engines.mjs");
+  const latest = () => "1.2.3";
+  const tags = ["refs/tags/v1.2.3", "refs/tags/1.2.3"];
+  for (const [available, ref] of [
+    [tags, tags[0]],
+    [tags.slice(1), tags[1]],
+    [[], "main"],
+  ]) {
+    assert.deepEqual(
+      selectSource("", latest, () => available),
+      { ref, version: latest() },
+    );
+  }
+  const fail = () => {
+    throw Error("unavailable");
+  };
+  assert.throws(() => selectSource("", latest, fail), /unavailable/);
+  assert.throws(() => selectSource("", fail, () => []), /unavailable/);
+  assert.deepEqual(selectSource("topic", fail, fail), {
+    ref: "topic",
+    version: "checkout",
+  });
+});
+
 test("[DOC-R012] validates locked sibling checkouts and selected static export before upload", async () => {
   const config = await workflow();
   assert.deepEqual(config.on.push.branches, ["main"]);
@@ -77,9 +102,14 @@ test("[DOC-R012] validates locked sibling checkouts and selected static export b
   assert.equal(checkouts[0].with.path, "modeler-docs");
   assert.equal(checkouts[1].with.repository, "longknot/modeler");
   assert.equal(checkouts[1].with.path, "modeler-v2");
+  const selection = steps.find((s) => s.id === "modeler");
+  assert.equal(selection.env.MODELER_REF, `\${{ vars.MODELER_REF }}`);
+  assert.equal(selection.run, "node scripts/select-source.mjs");
+  assert.ok(steps.indexOf(selection) < steps.indexOf(checkouts[1]));
+  assert.equal(checkouts[1].with.ref, `\${{ steps.modeler.outputs.ref }}`);
   assert.equal(
-    checkouts[1].with.ref,
-    `\${{ vars.MODELER_REF || 'a536e67b87e812a6a6e40bf7f4469180d36adbde' }}`,
+    steps.find((s) => s.name === "Check documentation").env.MODELER_VERSION,
+    `\${{ steps.modeler.outputs.version }}`,
   );
   assert.equal(
     steps.find((s) => s.uses?.startsWith("actions/setup-node@")).with[
@@ -158,7 +188,9 @@ test("[DOC-R014] documents project/root setup, canonical revision and owner acti
     "DOCS_BASE_PATH",
     "NEXT_PUBLIC_BASE_PATH",
     "MODELER_REF",
-    "a536e67b87e812a6a6e40bf7f4469180d36adbde",
+    "MODELER_VERSION",
+    "MODELER_RENDER_ROOT",
+    "renders.json",
     "Settings",
     "GitHub Actions",
     "new",

@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const root = resolve(process.env.MODELER_ROOT ?? "../modeler-v2");
+import { exampleRoot as root, sourceRoot } from "../scripts/engines.mjs";
+
 async function pages(dir) {
   let result = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -17,15 +18,19 @@ async function pages(dir) {
   return result;
 }
 test("[DOC-R005] every mdg fence compiles deterministically with the actual engine", async () => {
-  const { createModeler } = await import(
+  const { createModeler, VERSION } = await import(
     pathToFileURL(resolve(root, "dist/modeler.es.js")).href
   );
+  const { engineVersion } = JSON.parse(
+    await readFile("generated/sources.json", "utf8"),
+  );
+  assert.equal(VERSION, engineVersion, "Example runtime and API label differ");
   const { loadFont } = await import(
     pathToFileURL(resolve(root, "dist/fonts.js")).href
   );
   const font = loadFont(
     Uint8Array.from(
-      await readFile(resolve(root, "test/fixtures/fonts/profile.otf")),
+      await readFile(resolve(sourceRoot, "test/fixtures/fonts/profile.otf")),
     ).buffer,
   );
   assert.ok(font.ok);

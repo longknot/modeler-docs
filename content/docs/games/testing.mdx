@@ -1,0 +1,50 @@
+---
+title: Test and optimize the game
+description: Verify a winning path, pause and restart during a hop, and profile the browser when the rabbit is idle.
+---
+
+Use the original [Moonhop board](/docs/games) for these checks.
+Start with **Restart** and wait for each hop to land. You can compare
+keyboard, pointer and touch controls against the same route.
+
+## Play a repeatable round
+
+| From | Moves | Expected result |
+| --- | --- | --- |
+| Start | Up | Water blocks the move, 0 / 3 |
+| Start | Left, Up, Up, Left | Left star, 1 / 3 |
+| Left star | Right, Left | Same pad, still 1 / 3 |
+| Left star | Up, Up, Right, Right | Far star, 2 / 3 |
+| Far star | Right, Right, Down, Down | Right star, 3 / 3 and a win |
+| Win | Left, then Restart | Movement stays locked until reset, then 0 / 3 |
+
+Pause during a hop. Try to move, then resume. The rabbit should finish
+the original jump. Repeat with Restart in midair. Wait a second and
+check that no old landing changes the new score or position.
+
+## Measure a quiet pond
+
+1. Open your browser's developer tools and start a **Performance** recording.
+2. Wait two seconds, hop once, wait again and stop recording.
+3. Find `tick` and `draw` on the main thread. The hop should appear as
+   a short group of callbacks with quiet time on either side.
+
+`requestAnimationFrame` schedules one callback. The game asks for the
+next one only if the current jump is unfinished. `reset()` cancels a
+pending callback. A resize can still redraw the view while the player
+is resting.
+
+If you see work throughout the recording, look for a callback that
+schedules itself unconditionally. If a single hop is expensive, check
+that `view.compile` runs once on load and `draw` sends one live update
+per frame. For a large board, measure the pad lookup before replacing
+the small array with a coordinate map.
+
+## Design another level
+
+Move a star and remove one pad. Keep five rows of five characters, a
+single start and at least one star. Trace a path to every star before
+you play. The game checks the map's shape, but you decide whether the
+puzzle can be solved.
+
+[Return to Moonhop](/docs/games) or [explore the JavaScript API](/docs/reference/api).

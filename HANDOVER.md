@@ -1,5 +1,50 @@
 # Documentation handover — 2026-12-29
 
+## Game development
+
+DOC-R017–019 add six linked lessons under `/docs/games/`. Play and download
+share a single offline file built from `examples/moonhop.html` and the
+selected classic script. The starter was adapted from the modeler-games
+skill. No plugin or library files changed. The guide preview is a real
+800 × 480 canvas capture using modeler.js 0.5.0 and Chromium 148 with
+SwiftShader. The browser test checks for visible pads and stars because
+initialization can finish before the first frame reaches the screen.
+
+The game requires a build with projection and anchor APIs. The 0.2.2
+checkout test in the earlier handover predates this requirement. Tutorial
+image verification still uses the original engine identified in renders.json.
+
+Both `/` and `/modeler-docs` passed `npm run check` and `npm run test:browser`.
+Each build checked 19 tests, all 19 requirements, 35 HTML files, 2,192 local
+links and assets and 159 source snapshots. Software mode uses separate
+Chromium launches for static page screenshots and the graphics-enabled game.
+Verified search, both layouts, a full winning route, idle frames, pause,
+restart, offline input and visible error reporting. The library check passed
+with 1,477 tests passing and 21 skipped. Independent reviews passed.
+No native GPU or physical phone test. No push or deployment.
+
+## Following the published library
+
+Each build resolves npm `latest` once for examples and the API verification
+label. The install instructions and jsDelivr example follow new releases.
+The static site updates on the next docs build. Clear any existing Actions
+`MODELER_REF` override to follow npm. A Git override still selects a built
+checkout for both the examples and catalogue. This supersedes the earlier
+default of a536e67.
+
+The release selector returned 0.5.0 and used main for the catalogue because
+neither release tag existed. Verified the explicit Git override and ran the
+17 tests against a 0.2.2 checkout as well. The original 0.2.2 tutorial
+manifest and images are unchanged. The provenance check rejected a modified
+engine with the same version.
+
+The default `npm run check` passed 17 tests, all 16 requirements, 28 HTML
+pages, 1,791 local links and assets, and 159 source snapshots. Static checks
+and Chromium passed at both `/` and `/modeler-docs` without external requests.
+The sibling library check passed with 1,477 tests passing and 21 skipped.
+Independent review found no blockers. No deployment or repository settings
+changes were made.
+
 ## ChatGPT plugin installation
 
 DOC-R016 now covers the direct listing link, installation and selection,

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonhop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff4d5;background:#08263a;font:14px system-ui,sans-serif}
+main{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;max-width:100%;overflow:hidden}
+header,footer,nav{display:flex;align-items:center;gap:6px;justify-content:center}
+header{padding:9px 12px}
+h1{font:italic bold 25px Georgia,serif;margin:0}
+.star{color:#ffcb54;font-weight:700;margin-right:auto;white-space:nowrap}
+button{color:inherit;background:#153e50;border:1px solid #326072;border-radius:14px;min-height:44px;padding:0 10px;font:600 13px system-ui;cursor:pointer;touch-action:manipulation}
+button:hover,button:active{background:#246276}
+button:disabled{opacity:.55;cursor:default}
+section{position:relative;min-height:0}
+canvas{position:absolute;width:100%;height:100%;outline-offset:-3px}
+footer{flex-direction:column;padding:6px 6px 10px}
+#status{margin:0;text-align:center;line-height:20px;max-height:120px;overflow:auto;overflow-wrap:anywhere}
+nav button{width:55px;font-size:21px}
+button:focus-visible,canvas:focus-visible{outline:2px solid #ffcb54}
+canvas{touch-action:manipulation}
+header,footer{width:min(100%,760px);margin:auto}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+[data-state=won] #status{color:#ffcb54;font-weight:700}
+@media(min-width:560px) and (max-height:420px){
+  header{padding-block:3px}
+  footer{flex-direction:row;gap:14px;padding-block:4px}
+}
+@media(max-width:360px){h1{font-size:21px}header{padding:6px}header button{padding:0 7px}}
+</style>
+<main>
+<header><h1>Moonhop</h1><span class="star">★ <span id="score"></span></span>
+<button id="pause">Pause</button><button id="restart">Restart</button></header>
+<section><canvas tabindex="0" aria-label="Pond. Use arrow keys or WASD to hop between pads."></canvas></section>
+<footer><p id="status" role="status">Loading the pond…</p>
+<nav aria-label="Hop"><button aria-label="Left">←</button><button aria-label="Up">↑</button>
+<button aria-label="Down">↓</button><button aria-label="Right">→</button></nav></footer>
+</main>
+<!-- Moonhop game code. The bundled engine is at the end of the file. -->
+<script>
+async function startGame() {
+  const game = document.querySelector('main');
+  const canvas = game.querySelector('canvas');
+  const status = game.querySelector('#status');
+  const score = game.querySelector('#score');
+  const pause = game.querySelector('#pause');
+  const restart = game.querySelector('#restart');
+  const controls = [...game.querySelectorAll('nav button')];
+  const events = new AbortController();
+  const { signal } = events;
+  let view, observer, frame;
+  function dispose() {
+    events.abort();
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    view?.dispose();
+  }
+  function fail(error) {
+    game.dataset.state = 'error';
+    status.textContent = error.message || String(error);
+    for (const button of game.querySelectorAll('button')) button.disabled = true;
+    dispose();
+  }
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) dispose();
+  }, {signal});
+
+  // One level definition. Dots are water, S is the start, * is a star.
+  const level = [
+    'oo*oo',
+    'o.o.o',
+    '*ooo*',
+    '.o.o.',
+    'ooSoo'
+  ];
+  const pads = [], stars = [];
+  if (level.length !== 5 || level.some(row => !/^[o.*S]{5}$/.test(row)) ||
+      level.join('').split('S').length !== 2 || !level.join('').includes('*')) {
+    return fail(Error('Use five rows of five tiles, one S and at least one star (*).'));
+  }
+  let spawn;
+  level.forEach((row, z) => [...row].forEach((tile, x) => {
+    if (tile === '.') return;
+    const pad = { x, z };
+    pads.push(pad);
+    if (tile === 'S') spawn = pad;
+    if (tile === '*') stars.push(pad);
+  }));
+  // Center the grid in world space. Keep the pad order for getAnchors().
+  const placement = p => 'x ' + (p.x-2) + ' z ' + (p.z-2);
+  const source = `
+param live float X = 0 [-3,3]
+param live float Z = 2 [-3,3]
+param live float Lift = 0 [0,1]
+param live float Turn = 0 [-180,180]
+${stars.map((_,i) => 'param live float Gem'+i+' = 0 [-2,0]').join('\n')}
+startshape POND
+camerarule EYE
+cameratarget AIM
+lightrule LIGHTS
+background .031 .149 .227 1
+rule EYE { FRAME {y 7 z 5.4} }
+rule AIM { FRAME {z .3} }
+rule LIGHTS {
+  LIGHT {x -3 y 7 z 4 R .78 G .7 B .64}
+  LIGHT {x 6 y 2 z 1 R .31 G .52 B .69}
+}
+rule POND {
+  ${pads.map((p,i) => 'PAD["pad"] {'+placement(p)+' ry '+(i*137)+'}').join('\n  ')}
+  ${stars.map((p,i) => 'STAR {'+placement(p)+' y $Gem'+i+'}').join('\n  ')}
+  BUNNY["rabbit"] {x $X z $Z y $Lift ry $Turn}
+  2*{ry 180} BANK {}
+  WATER {y -.16 s 50 material LAKE}
+}
+material LAKE { basecolor .003 .030 .060 reflectivity 0 glossiness .2 }
+rule WATER { MOVETO {rx -90} LINETO(DISK) {z .001} }
+rule DISK { 24*{rz 15} VERTEX {x 1} CLOSE CAP }
+rule PAD {
+  WATER {s .47 y -.13 R .01 G .08 B .15}
+  7*{ry 44} VEIN {ry 34 y .018 R .12 G .41 B .23}
+  MOVETO {y -.1 rx -90 R .02 G .29 B .32}
+  LINETO(LEAF) {z .09 R .03 G .32 B .22}
+  LINETO(LEAF) {z .02 s .96 R .09 G .47 B .28}
+}
+rule VEIN { VERTEX {x .04 z .009} VERTEX {x .04 z -.009} VERTEX {x .39} }
+rule LEAF { 16*{rz 22} VERTEX {x .46} VERTEX {x .1} CLOSE CAP }
+rule BANK {
+  LOTUS {x -2.72 z 1.48 s .82}
+  LOTUS {x 1.6 z -2.8 s .58}
+  LOTUS {x 2.92 z -.6}
+  LOTUS {x 3.48 z -.1 s .55}
+  6*{x .83} SPARK {x -2.6 z -2.78}
+}
+rule SPARK {
+  WATER {s .048 R .24 G .68 B .75}
+  WATER {x .17 z .09 s .024 R .42 G .9 B .9}
+}
+rule LOTUS {
+  8*{ry 45} PETAL {rx -22 R .94 G .19 B .41}
+  6*{ry 60} PETAL {rx -40 s .8 R 1 G .52 B .68}
+  BALL {s .12 y .22 R 1 G .68 B .12}
+}
+rule PETAL {
+  MOVETO {s .025}
+  LINETO(OCT) {z 6 s 4}
+  LINETO(OCT) {z 1.65 s .06}
+}
+rule OCT { 8*{rz 45} VERTEX {x 1} CLOSE CAP }
+rule STAR {
+  MOVETO {y .34 rx -48 s .34 R 1 G .48 B .015}
+  LINETO(POINTS) {z .26 R 1 G .82 B .08}
+  LINETO(POINTS) {z .25 s .15 R 1 G .99 B .48}
+}
+rule POINTS { 5*{rz 72} { VERTEX {y 1} VERTEX {rz 36 y .48} } CLOSE CAP }
+rule BUNNY {
+  BALL {y .2 s .21 R 1 G .93 B .83}
+  BALL {y .42 z .08 s .235 R 1 G .97 B .93}
+  BALL {y .24 z -.21 s .1}
+  2*{ry 180} EAR {x .1 y .55 rz -13}
+  FACE {x -.1}
+  FACE {x .1}
+}
+rule EAR {
+  MOVETO {s .068 rx -90 R .99 G .88 B .82}
+  LINETO(OCT) {z 3.9 R 1 G .63 B .66}
+  LINETO(OCT) {z .85 s .57}
+}
+rule FACE {
+  BALL {y .47 z .286 s .038 R .04 G .04 B .09}
+  BALL {y .41 z .29 s .032 R 1 G .43 B .42}
+  BALL {y .083 z .13 s .093 R .98 G .79 B .74}
+}
+`;
+  try {
+    if (!window.Modeler?.createModelerAsync) throw Error('Could not load Modeler.js with automatic raster support.');
+    view = await Modeler.createModelerAsync({element:canvas});
+    if (signal.aborted) return view.dispose();
+    if (!view.getAnchors) throw Error('This game requires Modeler.js with named anchors.');
+    let lastSize;
+    function resize() {
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+      const key = [w,h,dpr].join('/');
+      if (!w || !h || key === lastSize) return;
+      lastSize = key;
+      view.batch(() => {
+        view.resize(w,h,dpr);
+        view.setFov(2 * Math.atan(.38 * Math.max(1,h/w)) * 180/Math.PI);
+      });
+    }
+    const result = view.compile(source);
+    if (!result.ok) throw Error(result.diagnostics.map(d => d.code+' '+d.message).join('\n'));
+    resize();
+    observer = new ResizeObserver(resize);
+    observer.observe(canvas.parentElement);
+    window.addEventListener('resize', resize, {signal});
+    const anchors = view.getAnchors('pad');
+    if (anchors.length !== pads.length) throw Error('Expected one named anchor per pad.');
+    pads.forEach((pad,i) => pad.position = anchors[i].position);
+
+    const steps = {Left:[-1,0,-90], Right:[1,0,90], Up:[0,-1,180], Down:[0,1,0]};
+    const collected = new Set();
+    let player, target, turn, progress, previous;
+    function state(mode, message = 'Collect stars · Tap a neighbor or use arrows') {
+      game.dataset.state = mode;
+      canvas.setAttribute('aria-label',
+        'Pond. Row '+(player.z+1)+', column '+(player.x+1)+'. Use arrow keys or WASD to hop.');
+      status.textContent = message;
+      score.textContent = collected.size+' / '+stars.length;
+      pause.textContent = mode === 'paused' ? 'Resume' : 'Pause';
+      pause.disabled = mode === 'won';
+      for (const button of controls) button.disabled = mode === 'paused' || mode === 'won';
+    }
+    // Project the current hop into one live pose.
+    function draw() {
+      const [x,,z] = player.position;
+      const [tx,,tz] = (target || player).position;
+      const pose = { X:x+(tx-x)*progress, Z:z+(tz-z)*progress,
+        Lift:2.4*progress*(1-progress), Turn:turn };
+      stars.forEach((pad,i) => pose['Gem'+i] = collected.has(pad) ? -2 : 0);
+      view.setLiveParams(pose);
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      collected.clear();
+      player = spawn;
+      target = null;
+      turn = progress = 0;
+      state('ready');
+      draw();
+    }
+    // Advance the clock only while hopping. Commit the move on landing.
+    function tick(now) {
+      progress = Math.min(1, progress + Math.max(0, Math.min(now-previous, 60))/230);
+      previous = now;
+      if (progress === 1) {
+        player = target;
+        target = null;
+        progress = 0;
+        if (stars.includes(player)) collected.add(player);
+        if (collected.size === stars.length) state('won','All stars collected! Play again with Restart.');
+        else state('ready');
+      } else frame = requestAnimationFrame(tick);
+      draw();
+    }
+    function animate() {
+      state('moving');
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+    // Keyboard, buttons and canvas picking share this move check.
+    function hop(direction) {
+      if (game.dataset.state !== 'ready') return;
+      const [dx,dz,angle] = steps[direction];
+      target = pads.find(p => p.x === player.x+dx && p.z === player.z+dz);
+      if (!target) return state('ready','Water ahead! Try another direction.');
+      turn = angle;
+      animate();
+    }
+    function toggle() {
+      if (game.dataset.state === 'paused') {
+        if (target) animate();
+        else state('ready');
+      } else if (game.dataset.state !== 'won') {
+        cancelAnimationFrame(frame);
+        state('paused','Paused');
+      }
+    }
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const direction = {ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',
+        KeyW:'Up',KeyS:'Down',KeyA:'Left',KeyD:'Right'}[event.code];
+      if (direction) {
+        event.preventDefault();
+        hop(direction);
+      }
+    }, {signal});
+    for (const button of controls) button.addEventListener('click', () => hop(button.ariaLabel), {signal});
+    canvas.addEventListener('click', event => {
+      canvas.focus();
+      const rect = canvas.getBoundingClientRect();
+      const hit = view.unprojectToPlane(event.clientX-rect.left, event.clientY-rect.top,
+        {normal:[0,1,0], offset:0});
+      if (!hit) return;
+      const pad = pads.find(({position:[x,,z]}) => Math.hypot(x-hit[0], z-hit[2]) <= .48);
+      if (!pad) return;
+      const direction = Object.keys(steps).find(key => {
+        const [dx,dz] = steps[key];
+        return pad.x === player.x+dx && pad.z === player.z+dz;
+      });
+      if (direction) hop(direction);
+    }, {signal});
+    pause.addEventListener('click', toggle, {signal});
+    restart.addEventListener('click', reset, {signal});
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && target && game.dataset.state === 'moving') toggle();
+    }, {signal});
+    reset();
+  } catch (error) { fail(error); }
+}
+</script>
+<!--
+Bundled modeler.js dependency notices
+
+earcut
+ISC License
+
+Copyright (c) 2024, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+@fredli74/typr
+The MIT License (MIT)
+
+Copyright (c) 2016 Photopea
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<!-- MODELER_BUNDLE -->
+<script>startGame();</script>
+</html>

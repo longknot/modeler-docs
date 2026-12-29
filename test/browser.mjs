@@ -3,8 +3,13 @@ import { readFile } from "node:fs/promises";
 import { basePath, withBasePath } from "../lib/base-path.mjs";
 import { staticServer } from "../scripts/static-server.mjs";
 import { launchTestBrowser, withCleanup } from "./browser-session.mjs";
+import { playMoonhop } from "./game-browser.mjs";
 
 const practicalRoutes = [
+  "/docs/games/",
+  ...["world", "simulation", "rendering", "controls", "testing"].map(
+    (name) => `/docs/games/${name}/`,
+  ),
   "/docs/motion/tracks/",
   "/docs/motion/connections/",
   "/docs/motion/walking-leg/",
@@ -36,7 +41,7 @@ async function assertProjectLinks(page) {
 }
 await withCleanup(
   async () => {
-    // Static docs need no WebGL; use CPU compositing for stable CI screenshots.
+    // Static docs need no WebGL. Use CPU compositing for stable CI screenshots.
     session = await launchTestBrowser({ softwareArgs: ["--disable-gpu"] });
     const context = await session.browser.newContext({
       viewport: { width: 1440, height: 1100 },
@@ -99,6 +104,16 @@ await withCleanup(
       assert.equal(response.status(), 200);
       assert.ok((await page.title()).endsWith(" · modeler.js"));
       await assertProjectLinks(page);
+      if (route === "/docs/reference/api/") {
+        const { engineVersion } = JSON.parse(
+          await readFile("generated/sources.json", "utf8"),
+        );
+        await page
+          .getByText(`Examples verified with modeler.js ${engineVersion}`, {
+            exact: true,
+          })
+          .waitFor();
+      }
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -180,6 +195,7 @@ await withCleanup(
       ["GLYPHS", "/docs/guides/fonts", /Local font outlines/],
       ["VS Code", "/docs/guides/vscode", /Work in VS Code/],
       ["Kustvind", "/docs/motion/walking-leg", /Build a walking leg/],
+      ["Moonhop", "/docs/games/", /Build your first game/],
     ]) {
       await page.keyboard.press("Control+k");
       const search = page.getByRole("combobox", {
@@ -279,8 +295,14 @@ await withCleanup(
     assert.deepEqual(external, []);
     assert.deepEqual(outsideMount, []);
     await context.close();
+    // The standalone game needs graphics even in software mode.
+    if (session.mode === "swiftshader") {
+      await session.close();
+      session = await launchTestBrowser();
+    }
+    await playMoonhop(session, server);
     console.log(
-      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R007] [DOC-R008] [DOC-R010] static-only routes, search(GLYPHS/VS Code/Kustvind), keyboard, light/dark and390/1440px navigation; no page errors, missing assets or external requests.",
+      "PASS [DOC-R011] [DOC-R002] [DOC-R003] [DOC-R004] [DOC-R007] [DOC-R008] [DOC-R010] [DOC-R017] static routes, API version, search (GLYPHS/VS Code/Kustvind), keyboard, light/dark and 390/1440px navigation. No page errors, missing assets or external requests.",
     );
   },
   async () =>

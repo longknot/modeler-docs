@@ -1,0 +1,63 @@
+---
+title: Build the pond
+description: Turn a five-by-five grid into MDG placements and read back named anchors for landing and picking.
+---
+
+The level describes 25 possible locations. A dot means water. Every
+other character creates a lily pad. `S` also marks the start and `*`
+also places a star. That leaves `o` for an ordinary pad.
+
+## Use two coordinate systems
+
+In `level.forEach` the row number becomes `z` and the column becomes
+`x`. Both start at zero. Keep these integers for checking moves.
+The `placement` function subtracts two from each coordinate to center
+the pond around the world origin.
+
+| Tile | Grid (x, z) | World (x, y, z) |
+| --- | --- | --- |
+| Start | (2, 4) | (0, 0, 2) |
+| Left star | (0, 2) | (−2, 0, 0) |
+| Far star | (2, 0) | (0, 0, −2) |
+
+## Name a placement
+
+Each entry in `pads` emits one `PAD["pad"]` invocation in `rule POND`.
+The name records the frame where the rule starts. All the veins and
+layers inside the pad share that placement.
+
+Try this smaller, complete MDG program in the [playground](https://playground.modelerjs.org/).
+Both pads use the same rule. Only their locations differ.
+
+```mdg title="two-pads.mdg"
+startshape POND
+rule POND {
+  PAD["pad"] {x -1}
+  PAD["pad"] {x 1}
+}
+rule PAD {
+  BALL {s .45 R .12 G .75 B .49}
+}
+```
+
+The label adds a way to query each placement. It draws no extra object.
+After `view.compile(source)` succeeds, Moonhop reads the positions.
+
+```js
+const anchors = view.getAnchors('pad');
+if (anchors.length !== pads.length) throw Error('Expected one named anchor per pad.');
+pads.forEach((pad,i) => pad.position = anchors[i].position);
+```
+
+This pairing works because Moonhop emits the pad calls in grid order
+and runs each exactly once. Anchors come back in execution order.
+Keep that ordering if you reorganize the rules. Positions are snapshots.
+For a moving platform, read its anchor again after updating the pose.
+
+## Try a fourth star
+
+Change `'ooSoo'` to `'o*Soo'` and reload. The counter starts at **0 / 4**.
+One hop left scores a point. The same pad object now belongs to both
+`pads` and `stars`. Restore the row before continuing.
+
+Next, [decide which moves are legal](/docs/games/simulation).

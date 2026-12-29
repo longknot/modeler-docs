@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test } from "node:test";
+import { exampleRoot, sourceRoot as root } from "../scripts/engines.mjs";
 import { sourceMetadata } from "../scripts/source-metadata.mjs";
 
-const root = resolve(process.env.MODELER_ROOT ?? "../modeler-v2");
 test("[DOC-R006] catalogue preserves canonical metadata and exact Markdown bytes", async () => {
   const { documents } = JSON.parse(
     await readFile("generated/sources.json", "utf8"),
@@ -92,12 +92,24 @@ test("[DOC-R004] [DOC-R015] [DOC-R016] guides connect the playground, motion and
   assert.match(quick, /https:\/\/playground\.modelerjs\.org\//);
   assert.ok(quick.includes("cd ../modeler-playground"));
   const api = await page("reference/api");
-  const pkg = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+  const pkg = JSON.parse(
+    await readFile(resolve(exampleRoot, "package.json"), "utf8"),
+  );
   for (const key of Object.keys(pkg.exports)) {
     const path = pkg.name + key.slice(1);
     assert.ok(api.includes(`\`${path}\``), path);
   }
-  assert.ok(api.includes(`npm install ${pkg.name}`));
+  assert.ok(api.includes(`npm install ${pkg.name}\n`));
+  assert.ok(
+    api.includes(
+      "https://cdn.jsdelivr.net/npm/@longknot/modeler@latest/dist/modeler.js",
+    ),
+  );
+  assert.ok(api.includes("<VerifiedVersion"));
+  const { engineVersion } = JSON.parse(
+    await readFile("generated/sources.json", "utf8"),
+  );
+  assert.equal(engineVersion, pkg.version);
   const motion = await page("motion/tracks");
   for (const term of [
     "spline",

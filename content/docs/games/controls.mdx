@@ -1,0 +1,52 @@
+---
+title: Add keyboard and touch controls
+description: Route keys, touch buttons and pointer hits through the same move check, even after a resize.
+---
+
+Try the same move three ways. From the start, press **A**, tap the
+left arrow button or click the pad immediately left of the rabbit.
+Use **Restart** between attempts. Each input calls `hop('Left')`.
+
+## Map input to actions
+
+The `keydown` handler maps arrow keys and WASD to four directions.
+It leaves browser shortcuts with Ctrl, Alt or Meta alone and prevents
+the default scrolling action for recognized keys. Each on-screen button
+uses the same direction as its accessible label. Its `click` handler
+also works with touch and keyboard activation.
+
+**Try a second key.** Add `KeyJ:'Left'` next to `KeyA:'Left'` in
+the key map. Press J while the rabbit is hopping. The guard inside
+`hop` still rejects a second move.
+
+## Pick a pad in 3D
+
+A pointer gives a screen location. We need the point on the water's
+horizontal grid plane where the player is aiming. The canvas handler
+first measures the pointer from the top left of the canvas.
+
+```js
+const rect = canvas.getBoundingClientRect();
+const hit = view.unprojectToPlane(event.clientX-rect.left, event.clientY-rect.top,
+  {normal:[0,1,0], offset:0});
+if (!hit) return;
+```
+
+The plane passes through the pad anchors at `y = 0`. The visible water
+sits slightly below it. Use CSS pixels here, even on high-density screens.
+The view already knows the camera and viewport. A ray that misses the
+plane returns `null`.
+
+Moonhop compares the hit's X and Z coordinates with each pad center
+using `Math.hypot`. A radius of 0.48 leaves a gap between pads spaced
+one unit apart. Only a neighboring grid square can match an entry in
+`steps`. Clicking a distant star cannot teleport the rabbit.
+
+## Check the edges
+
+Resize the window or rotate your phone. Click near the center of a
+neighbor, then try a distant pad and the water. Only the neighbor
+should start a jump. If taps drift after resizing, check the canvas
+rectangle and the `view.resize` call together.
+
+Next, [test a complete round and measure idle work](/docs/games/testing).
