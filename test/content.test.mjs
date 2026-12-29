@@ -132,7 +132,15 @@ test("[DOC-R004] [DOC-R015] [DOC-R016] guides connect the playground, motion and
   for (const term of ["rigid", "dynamic", "ANIM-E005", "ANIM-E006"])
     assert.ok(performance.includes(term));
   const chat = await page("guides/chatgpt");
-  for (const term of ["ChatGPT", "parameter", ".mdg"])
+  for (const term of [
+    "ChatGPT",
+    "https://chatgpt.com/plugins/plugins_6b1c3555571c819181c94e088d4f732c",
+    "Install plugin",
+    "mechanical clock",
+    "https://playground.modelerjs.org/",
+    "parameter",
+    ".mdg",
+  ])
     assert.ok(chat.includes(term));
   const glb = await page("guides/glb");
   for (const call of ["compileGeometry(", "getGeometry()", "exportGLB("])

@@ -116,7 +116,9 @@ Authoring requires the sibling engine checkout; published out/ is independent.
 - **DOC-R016** (MUST) The guides MUST explain rigid and dynamic geometry, a
   parameterized ChatGPT authoring workflow, composition in Kustvind and Hidden Tide
   Pool with direct playground links, and static GLB export from a headless compile
-  and a live view. Readers MUST be able to follow the local examples without
+  and a live view. The ChatGPT guide MUST link directly to the modeler.js
+  plugin, explain installation and selection, and offer a first prompt before
+  the editable example. Readers MUST be able to follow the local examples without
   fetching the gallery, connecting to ChatGPT or loading remote scripts.
 
 ## Grammar and Interface
@@ -212,6 +214,10 @@ None for the initial site. Embedded model previews and full generated API docs
 are future additions.
 
 ## Changelog
+
+- 2026-12-29 — Approved DOC-R016 clarification for the owner's plugin link
+  and installation walkthrough. Keep the playground route and runnable
+  wind wheel available without signing in.
 
 - 2026-12-29 — Approved DOC-R012 and DOC-R014 after the docs.modelerjs.org
   deployment failed DOC-R009 and DOC-R010 on a moving library branch.

@@ -1,13 +1,30 @@
 # Documentation handover — 2026-12-29
 
+## ChatGPT plugin installation
+
+DOC-R016 now covers the direct listing link, installation and selection,
+a mechanical clock prompt and an edit. The wind wheel remains runnable
+without ChatGPT. With the pinned a536e67 library and root mount, npm run
+check passed all 16 requirements, 28 pages and 1,750 local links and assets.
+The Chromium suite passed. Verified the guide and homepage links at 320,
+390 and 1366 pixels. No signed-in installation test or publication.
+
 ## Domain migration
 
 The site targets https://docs.modelerjs.org/ with playground links under
 https://playground.modelerjs.org/. CI now defaults to the root. Clear any
 old DOCS_BASE_PATH override or set it to `/` when switching the Pages domain.
-Do not publish the cross-links until both hosts have working HTTPS.
-With the pinned a536e67 build, npm run check and the Chromium browser suite
-passed at both `/modeler-docs` and `/`. No remote settings changed.
+Check HTTPS on both hosts before distributing the new links.
+Run 52564715217 used the correct root but failed before deployment because
+the tutorial images require Modeler 0.2.2 and main had reached 0.4.0.
+Commit 214b45c defaults the workflow to the matching library revision
+`a536e67b87e812a6a6e40bf7f4469180d36adbde`. Leave MODELER_REF unset until
+the tutorial images and their provenance are refreshed together.
+With that revision, npm run check and the Chromium browser suite passed
+locally at both `/modeler-docs` and `/` (28 pages and 1,746 local links and assets).
+Run 52565538850 deployed successfully. Chromium followed the live homepage
+link to the quickstart, searched for Kustvind and reloaded the walking-leg
+guide without page errors, failed HTTP responses or stale repository prefixes.
 
 ## modeler.js branding
 
